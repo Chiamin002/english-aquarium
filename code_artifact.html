@@ -1,0 +1,2045 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>英語朗讀水族館 🐠 康軒版第五冊互動練習</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Nunito & Noto Sans TC -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Nunito', 'Noto Sans TC', sans-serif;
+      background: linear-gradient(180deg, #e0f2fe 0%, #bae6fd 50%, #e0f7fa 100%);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Custom Animations */
+    @keyframes pulse-ring {
+      0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+      70% { transform: scale(1.05); box-shadow: 0 0 0 18px rgba(239, 68, 68, 0); }
+      100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+    }
+    .mic-recording {
+      animation: pulse-ring 1.4s infinite;
+      background: linear-gradient(135deg, #ef4444, #dc2626) !important;
+    }
+
+    @keyframes floatUp {
+      0% { opacity: 1; transform: translateY(0) scale(0.9); }
+      50% { opacity: 1; transform: translateY(-35px) scale(1.15); }
+      100% { opacity: 0; transform: translateY(-70px) scale(1); }
+    }
+    .float-score {
+      animation: floatUp 1.4s ease-out forwards;
+      pointer-events: none;
+    }
+
+    @keyframes bounceSoft {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-5px); }
+    }
+    .bounce-soft {
+      animation: bounceSoft 2.5s infinite ease-in-out;
+    }
+
+    @keyframes finWag {
+      0%, 100% { transform: rotate(-7deg) scaleX(1); }
+      50% { transform: rotate(9deg) scaleX(0.92); }
+    }
+    .pet-wag {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: finWag 1.1s ease-in-out infinite;
+    }
+
+    @keyframes happyJump {
+      0%, 100% { transform: translateY(0) scale(1); }
+      40% { transform: translateY(-10px) scale(1.12); }
+      70% { transform: translateY(-3px) scale(1.04); }
+    }
+    .pet-happy-jump {
+      animation: happyJump 0.55s ease-out infinite;
+    }
+
+    /* Custom Scrollbar for Shop & Sentence List */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.4);
+      border-radius: 10px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #38bdf8;
+      border-radius: 10px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #0284c7;
+    }
+
+    canvas#aquariumCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: pointer;
+    }
+
+    .pet-sprite {
+      position: absolute;
+      left: 0;
+      top: 0;
+      pointer-events: none;
+      will-change: transform;
+      filter: drop-shadow(0 4px 6px rgba(3, 105, 161, 0.35));
+    }
+  </style>
+</head>
+<body class="text-slate-800 select-none pb-8">
+
+  <!-- Top Navigation & Score Bar -->
+  <header class="bg-white/90 backdrop-blur-md shadow-md sticky top-0 z-30 border-b-4 border-sky-300">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <!-- Brand Title -->
+      <div class="flex items-center gap-2.5">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-teal-400 to-blue-600 flex items-center justify-center text-2xl shadow-md text-white bounce-soft">
+          🐬
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-lg sm:text-xl font-black text-sky-900 leading-tight tracking-tight">英語朗讀水族館</h1>
+            <span class="bg-indigo-100 text-indigo-700 border border-indigo-200 px-2 py-0.5 rounded-lg text-[11px] font-black">康軒版第五冊</span>
+          </div>
+          <p class="text-xs text-sky-600 font-bold">Favorite Subject 課文對話・養出夢幻海洋世界！</p>
+        </div>
+      </div>
+
+      <!-- Stats Badges -->
+      <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
+        <!-- Current Spendable Coins/Points -->
+        <div class="flex items-center gap-1.5 bg-amber-100 border-2 border-amber-300 px-3 py-1.5 rounded-2xl shadow-sm" title="目前可用代幣">
+          <span class="text-lg">🪙</span>
+          <div>
+            <div class="text-[10px] font-bold text-amber-700 leading-none">可用積分</div>
+            <div id="ui-coins" class="text-base sm:text-lg font-black text-amber-600 leading-tight">30</div>
+          </div>
+        </div>
+
+        <!-- Cumulative Score (Unlocks Fish Tiers) -->
+        <div class="flex items-center gap-1.5 bg-emerald-100 border-2 border-emerald-300 px-3 py-1.5 rounded-2xl shadow-sm" title="累積總分決定解鎖的魚種階段">
+          <span class="text-lg">⭐</span>
+          <div>
+            <div class="text-[10px] font-bold text-emerald-700 leading-none">累積總分</div>
+            <div id="ui-total-score" class="text-base sm:text-lg font-black text-emerald-600 leading-tight">0</div>
+          </div>
+        </div>
+
+        <!-- Streak Badge -->
+        <div class="hidden sm:flex items-center gap-1.5 bg-rose-100 border-2 border-rose-300 px-3 py-1.5 rounded-2xl shadow-sm">
+          <span class="text-lg">🔥</span>
+          <div>
+            <div class="text-[10px] font-bold text-rose-700 leading-none">連勝紀錄</div>
+            <div id="ui-streak" class="text-base sm:text-lg font-black text-rose-600 leading-tight">0</div>
+          </div>
+        </div>
+
+        <!-- Auto-Save Status & Backup Code Button -->
+        <button id="btn-save-modal" onclick="openSaveModal()" class="flex items-center gap-1.5 bg-sky-100 hover:bg-sky-200 border-2 border-sky-300 px-2.5 py-1.5 rounded-2xl shadow-sm transition" title="查看自動存檔狀態或匯出/匯入進度代碼">
+          <span class="text-base">💾</span>
+          <div class="text-left">
+            <div id="save-status-badge" class="text-[10px] font-black text-sky-800 leading-none">已自動存檔</div>
+            <div id="save-time-text" class="text-[9px] font-bold text-sky-600 leading-tight">進度保存中</div>
+          </div>
+        </button>
+
+        <!-- Reset Button -->
+        <button id="btn-reset-modal" class="p-2 text-slate-400 hover:text-rose-500 hover:bg-rose-50 rounded-xl transition" title="重設本課遊戲紀錄">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Grid -->
+  <main class="max-w-7xl mx-auto px-3 sm:px-6 pt-4 grid grid-cols-1 lg:grid-cols-12 gap-5">
+
+    <!-- LEFT COLUMN: Interactive Speaking & Reading Practice (7 cols on lg) -->
+    <section class="lg:col-span-7 flex flex-col gap-4">
+
+      <!-- Mode Switcher Tabs -->
+      <div class="bg-white/90 p-1.5 rounded-2xl shadow-md border-2 border-sky-200 grid grid-cols-2 gap-2">
+        <button id="tab-sentences" onclick="switchMode('sentences')" class="py-2.5 px-3 rounded-xl font-black text-sm sm:text-base transition flex items-center justify-center gap-2 bg-gradient-to-r from-sky-500 to-blue-600 text-white shadow">
+          <span>📖</span>
+          <span>課文對話挑戰 (13句)</span>
+        </button>
+        <button id="tab-vocab" onclick="switchMode('vocab')" class="py-2.5 px-3 rounded-xl font-black text-sm sm:text-base transition flex items-center justify-center gap-2 text-sky-700 hover:bg-sky-50">
+          <span>🔤</span>
+          <span>本課重點單字 (14字)</span>
+        </button>
+      </div>
+
+      <!-- Practice Card -->
+      <div id="practice-card" class="relative bg-white rounded-3xl shadow-xl border-4 border-sky-200 p-4 sm:p-6 flex flex-col justify-between min-h-[410px]">
+        
+        <!-- Top Row: Progress & Item Selector -->
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b-2 border-slate-100">
+          <div class="flex items-center gap-2">
+            <span id="badge-category" class="px-3 py-1 rounded-full text-xs font-extrabold bg-sky-100 text-sky-700">
+              課文對話
+            </span>
+            <span id="badge-points" class="px-2.5 py-1 rounded-full text-xs font-extrabold bg-amber-100 text-amber-700">
+              過關 +20 分
+            </span>
+          </div>
+
+          <!-- Jump Dropdown & Completed Count -->
+          <div class="flex items-center gap-2">
+            <span id="progress-text" class="text-xs font-bold text-slate-500">已完成 0 / 13</span>
+            <select id="item-selector" onchange="selectItem(parseInt(this.value))" class="bg-slate-50 border-2 border-slate-200 rounded-xl px-2.5 py-1 text-xs sm:text-sm font-bold text-slate-700 focus:outline-none focus:border-sky-400 max-w-[175px] sm:max-w-[230px]">
+            </select>
+          </div>
+        </div>
+
+        <!-- Center Target Sentence / Word Display -->
+        <div class="my-4 flex-1 flex flex-col items-center justify-center text-center px-2">
+          <!-- Item Number & Character Speaker Pill -->
+          <div class="flex flex-wrap items-center justify-center gap-2 mb-2">
+            <div class="inline-flex items-center gap-1.5 bg-indigo-50 text-indigo-600 px-3 py-0.5 rounded-full text-xs font-black">
+              <span>第</span>
+              <span id="current-number">1</span>
+              <span id="total-number">/ 13</span>
+              <span id="completed-star" class="hidden text-amber-500 ml-1">⭐ 已過關</span>
+            </div>
+            <div id="speaker-badge" class="inline-flex items-center gap-1 bg-rose-50 text-rose-600 border border-rose-200 px-3 py-0.5 rounded-full text-xs font-black">
+              <span>👧 Amy</span>
+            </div>
+          </div>
+
+          <!-- English Target Text (Words highlighted individually after speech!) -->
+          <div id="target-english" class="text-2xl sm:text-4xl font-black text-slate-800 leading-snug tracking-wide my-2 break-words max-w-full">
+            I love math.
+          </div>
+
+          <!-- Chinese Translation -->
+          <div id="target-chinese" class="text-base sm:text-xl font-bold text-sky-700 bg-sky-50/80 px-4 py-1.5 rounded-2xl border border-sky-100 mt-1">
+            我喜歡數學。
+          </div>
+
+          <!-- Hint for PE / Contractions -->
+          <div id="target-hint" class="text-xs font-bold text-slate-400 mt-2 h-4"></div>
+        </div>
+
+        <!-- Speech Recognition Feedback Area -->
+        <div id="feedback-box" class="bg-slate-50 border-2 border-slate-200 rounded-2xl p-3 mb-4 min-h-[76px] flex flex-col items-center justify-center text-center transition-all">
+          <div id="feedback-status" class="text-sm font-bold text-slate-500">
+            👆 先按「聽示範」熟悉發音，再按「點擊開始朗讀」大聲念出來！
+          </div>
+          <div id="recognized-text" class="text-xs sm:text-sm font-semibold text-slate-600 mt-1 hidden"></div>
+        </div>
+
+        <!-- Action Controls: Listen, Record Mic, Navigation -->
+        <div class="flex flex-col gap-3">
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-center">
+            <!-- Listen Button (TTS) -->
+            <button id="btn-listen" onclick="speakTarget(1.0)" class="sm:col-span-4 py-3.5 px-4 rounded-2xl bg-amber-400 hover:bg-amber-500 active:scale-95 text-amber-950 font-black text-base shadow-md border-b-4 border-amber-600 transition flex items-center justify-center gap-2">
+              <span class="text-xl">🔊</span>
+              <span>聽示範發音</span>
+            </button>
+
+            <!-- Big Microphone Record Button -->
+            <button id="btn-mic" onclick="toggleRecognition()" class="sm:col-span-5 py-3.5 px-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 active:scale-95 text-white font-black text-base sm:text-lg shadow-lg border-b-4 border-teal-800 transition flex items-center justify-center gap-2">
+              <span id="mic-icon" class="text-xl">🎙️</span>
+              <span id="mic-label">點擊開始朗讀</span>
+            </button>
+
+            <!-- Slow Listen Button -->
+            <button onclick="speakTarget(0.72)" class="sm:col-span-3 py-3.5 px-3 rounded-2xl bg-sky-100 hover:bg-sky-200 active:scale-95 text-sky-800 font-extrabold text-sm shadow-sm border-b-4 border-sky-300 transition flex items-center justify-center gap-1.5" title="慢速播放清楚聽每個音節">
+              <span>🐢</span>
+              <span>慢速聽</span>
+            </button>
+          </div>
+
+          <!-- Bottom Navigation & Teacher Helper -->
+          <div class="flex items-center justify-between pt-2 border-t border-slate-100 gap-2">
+            <button onclick="prevItem()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold text-sm transition flex items-center gap-1">
+              <span>⬅️</span>
+              <span>上一題</span>
+            </button>
+
+            <!-- Fallback Pass Button (For devices without mic or teacher testing) -->
+            <button onclick="manualPass()" class="px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-600 font-bold text-xs transition border border-indigo-200" title="若裝置無麥克風或老師協助過關可點此按鈕">
+              ✨ 老師判定過關
+            </button>
+
+            <button onclick="nextItem()" class="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-600 text-white font-extrabold text-sm shadow transition flex items-center gap-1">
+              <span>下一題</span>
+              <span>➡️</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Pronunciation Tips Card -->
+      <div class="bg-white/80 backdrop-blur rounded-2xl p-3.5 border-2 border-sky-200 flex items-center justify-between gap-3 text-xs sm:text-sm">
+        <div class="flex items-center gap-2.5">
+          <span class="text-2xl">💡</span>
+          <div>
+            <span class="font-black text-sky-900">闖關小秘訣：</span>
+            <span class="text-slate-600 font-medium">念對單字會變成<strong class="text-emerald-600">綠色</strong>，沒念清楚的字會變成<strong class="text-orange-500">橘色</strong>。餵飼料給小魚吃，魚兒開心還會額外送你 <strong class="text-rose-500">❤️ +5 分</strong> 喔！</span>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- RIGHT COLUMN: Virtual Pet Aquarium & Fish Shop (5 cols on lg) -->
+    <section class="lg:col-span-5 flex flex-col gap-4">
+
+      <!-- Aquarium Tank Container -->
+      <div class="bg-white rounded-3xl shadow-xl border-4 border-cyan-300 overflow-hidden flex flex-col">
+        <!-- Tank Header -->
+        <div class="bg-gradient-to-r from-cyan-500 to-blue-600 px-4 py-2.5 text-white flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="text-xl">🌊</span>
+            <h2 class="font-black text-base sm:text-lg tracking-wide">康軒第五冊水族箱</h2>
+            <span id="tank-count-badge" class="bg-white/25 px-2.5 py-0.5 rounded-full text-xs font-extrabold">
+              1 隻寵物
+            </span>
+          </div>
+          <!-- Feed Fish Button -->
+          <button onclick="feedFish()" class="bg-amber-400 hover:bg-amber-300 active:scale-95 text-amber-950 font-black text-xs sm:text-sm px-3 py-1.5 rounded-xl shadow border-b-2 border-amber-600 transition flex items-center gap-1">
+            <span>🍤</span>
+            <span>餵飼料 (-5分)</span>
+          </button>
+        </div>
+
+        <!-- Interactive Canvas Aquarium -->
+        <div id="aquarium-wrapper" class="relative w-full h-[260px] sm:h-[290px] bg-sky-900 overflow-hidden">
+          <canvas id="aquariumCanvas"></canvas>
+          <!-- High-Detail Cute Chibi Cartoon SVG Pets Layer -->
+          <div id="aquarium-pets-layer" class="absolute inset-0 pointer-events-none overflow-hidden"></div>
+          <!-- Tank Helper Hint Overlay -->
+          <div class="absolute bottom-2 left-3 right-3 flex items-center justify-between pointer-events-none text-[11px] font-bold text-white/90 drop-shadow z-10">
+            <span>👆 點擊水面或魚兒可以跟牠們互動喔！</span>
+            <span id="aquarium-mood" class="bg-black/30 px-2 py-0.5 rounded-full">快樂游泳中 ✨</span>
+          </div>
+        </div>
+
+        <!-- Next Unlock Tier Progress Bar -->
+        <div class="bg-cyan-50 px-4 py-2.5 border-t-2 border-cyan-100">
+          <div class="flex items-center justify-between text-xs font-black mb-1">
+            <span id="unlock-tier-label" class="text-cyan-900">🏆 階段解鎖進度</span>
+            <span id="unlock-tier-numbers" class="text-cyan-700">0 / 60 分</span>
+          </div>
+          <div class="w-full h-3 bg-cyan-200/80 rounded-full overflow-hidden p-0.5">
+            <div id="unlock-progress-bar" class="h-full bg-gradient-to-r from-amber-400 via-orange-400 to-rose-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pet Fish Shop & Collection (12 Species) -->
+      <div class="bg-white rounded-3xl shadow-xl border-4 border-sky-200 p-4 flex flex-col">
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <h3 class="font-black text-base sm:text-lg text-slate-800 flex items-center gap-1.5">
+              <span>🏪</span>
+              <span>海洋寵物商店 (12種生物)</span>
+            </h3>
+            <p class="text-xs text-slate-500 font-bold">累積總分達標自動解鎖新品種，再用可用積分領養！</p>
+          </div>
+        </div>
+
+        <!-- Scrollable Grid of 12 Species -->
+        <div id="fish-shop-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-2 xl:grid-cols-3 gap-2.5 max-h-[340px] overflow-y-auto pr-1">
+          <!-- Populated dynamically by JS -->
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- Custom Toast Notification Box (No alert() used!) -->
+  <div id="toast-container" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 flex flex-col items-center gap-2 pointer-events-none w-[90%] max-w-md"></div>
+
+  <!-- Custom Confirmation Modal for Reset (No confirm() used!) -->
+  <div id="reset-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border-4 border-rose-200 text-center">
+      <div class="text-4xl mb-2">🔄</div>
+      <h3 class="text-xl font-black text-slate-800 mb-2">確定要重設康軒第五冊進度嗎？</h3>
+      <p class="text-sm text-slate-600 font-medium mb-5">這將會清除本課的積分、過關紀錄以及水族箱裡的所有魚兒，回到一開始的狀態喔！</p>
+      <div class="flex gap-3 justify-center">
+        <button onclick="closeResetModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold transition">取消</button>
+        <button onclick="confirmResetGame()" class="flex-1 py-2.5 rounded-xl bg-rose-500 hover:bg-rose-600 text-white font-extrabold shadow transition">確定重設</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Save / Restore Progress Modal -->
+  <div id="save-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border-4 border-sky-200">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-lg sm:text-xl font-black text-sky-900 flex items-center gap-2">
+          <span>💾</span>
+          <span>學習進度存檔中心（康軒第五冊）</span>
+        </h3>
+        <button onclick="closeSaveModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-black">✕</button>
+      </div>
+
+      <!-- Current Saved Summary -->
+      <div id="save-summary-box" class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-3 mb-4 text-xs sm:text-sm text-sky-900 space-y-1 font-bold">
+      </div>
+
+      <!-- Export Code -->
+      <div class="mb-4">
+        <label class="block text-xs font-black text-slate-600 mb-1">📋 你的專屬進度代碼（可複製保存或換電腦繼續玩）：</label>
+        <div class="flex gap-2">
+          <input id="export-code-input" type="text" readonly class="flex-1 bg-slate-100 border-2 border-slate-200 rounded-xl px-3 py-2 text-xs font-mono text-slate-700 focus:outline-none" />
+          <button onclick="copySaveCode()" class="px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-500 text-amber-950 font-black text-xs shadow transition whitespace-nowrap">
+            複製代碼
+          </button>
+        </div>
+      </div>
+
+      <!-- Import Code -->
+      <div class="mb-4">
+        <label class="block text-xs font-black text-slate-600 mb-1">📥 貼上進度代碼還原紀錄：</label>
+        <div class="flex gap-2">
+          <input id="import-code-input" type="text" placeholder="請在此貼上進度代碼..." class="flex-1 bg-white border-2 border-sky-200 rounded-xl px-3 py-2 text-xs font-mono text-slate-700 focus:outline-none focus:border-sky-400" />
+          <button onclick="importSaveCode()" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-black text-xs shadow transition whitespace-nowrap">
+            讀取進度
+          </button>
+        </div>
+      </div>
+
+      <div class="text-right">
+        <button onclick="closeSaveModal()" class="px-5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-extrabold text-sm transition">完成</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * 1. KANGXUAN BOOK 5 LESSON SENTENCES (13) & KEY VOCABULARY (14)
+     * =========================================================================
+     */
+    const LESSON_SENTENCES = [
+      { id: 1, speaker: "👧 Amy", en: "I love math.", zh: "我喜歡數學。" },
+      { id: 2, speaker: "👦 Kevin", en: "Not me. I don't like numbers.", zh: "我可不喜歡。我不喜歡數字。" },
+      { id: 3, speaker: "👦 Kevin", en: "And I really don't like THIS number.", zh: "而且我真的不喜歡「這個」數字。" },
+      { id: 4, speaker: "👾 Jello", en: "Then what's your favorite subject?", zh: "那麼你最喜歡的科目是什麼？" },
+      { id: 5, speaker: "👦 Kevin", en: "My favorite subject is English.", zh: "我最喜歡的科目是英文。" },
+      { id: 6, speaker: "👧 Amy", en: "How about you, Jello?", zh: "那你呢，Jello？" },
+      { id: 7, speaker: "👾 Jello", en: "My favorite subject is art.", zh: "我最喜歡的科目是美術。" },
+      { id: 8, speaker: "👧 Amy", en: "What's Boka's favorite subject?", zh: "Boka 最喜歡的科目是什麼？" },
+      { id: 9, speaker: "👾 Jello", en: "His favorite subject is PE.", zh: "他最喜歡的科目是體育。" },
+      { id: 10, speaker: "👧 Amy", en: "Boka, I guess you like Tuesday.", zh: "Boka，我猜你喜歡星期二。" },
+      { id: 11, speaker: "🐻 Boka", en: "Yes! How do you know that?", zh: "沒錯！妳怎麼知道的？" },
+      { id: 12, speaker: "👾 Jello", en: "You have PE class on Tuesday.", zh: "你星期二有體育課。" },
+      { id: 13, speaker: "🐻 Boka", en: "I also have cooking class on Tuesday. That's my favorite class, too.", zh: "我星期二也有烹飪課。那也是我最喜歡的課。" }
+    ];
+
+    const KEY_VOCABULARY = [
+      { id: 1, en: "math", zh: "數學", tag: "科目 Subject" },
+      { id: 2, en: "English", zh: "英文", tag: "科目 Subject" },
+      { id: 3, en: "art", zh: "美術", tag: "科目 Subject" },
+      { id: 4, en: "PE", zh: "體育 (physical education)", tag: "科目 Subject", alt: ["physical education", "p e", "pe"] },
+      { id: 5, en: "cooking class", zh: "烹飪課", tag: "課程 Class" },
+      { id: 6, en: "subject", zh: "科目", tag: "核心單字" },
+      { id: 7, en: "favorite", zh: "最喜愛的", tag: "核心單字", alt: ["favourite"] },
+      { id: 8, en: "numbers", zh: "數字（複數）", tag: "核心單字", alt: ["number"] },
+      { id: 9, en: "Tuesday", zh: "星期二", tag: "星期 Day" },
+      { id: 10, en: "really", zh: "真正地；確實", tag: "核心單字" },
+      { id: 11, en: "guess", zh: "猜測", tag: "動詞 Verb" },
+      { id: 12, en: "know", zh: "知道", tag: "動詞 Verb" },
+      { id: 13, en: "also", zh: "也", tag: "核心單字" },
+      { id: 14, en: "class", zh: "課程；班級", tag: "核心單字" }
+    ];
+
+    /**
+     * =========================================================================
+     * 2. 12 PROGRESSIVELY UNLOCKED PET FISH SPECIES (Cute Chibi Cartoon Style)
+     * =========================================================================
+     */
+    const FISH_SPECIES = [
+      { id: 'clownfish', name: '橘子小丑魚', enName: 'Clownfish', tier: 1, unlockScore: 0, cost: 30, desc: '滾黑邊白條紋的呆萌小夥伴' },
+      { id: 'lemon_damselfish', name: '檸檬小雀鯛', enName: 'Lemon Damselfish', tier: 2, unlockScore: 60, cost: 50, desc: '像檸檬糖一樣酸甜亮眼的小魚' },
+      { id: 'pink_puffer', name: '粉紅小河豚', enName: 'Pink Pufferfish', tier: 2, unlockScore: 60, cost: 60, desc: '圓鼓鼓粉嫩肚皮的超萌氣球魚' },
+      { id: 'strawberry_jelly', name: '草莓水母', enName: 'Strawberry Jellyfish', tier: 3, unlockScore: 150, cost: 90, desc: '半透明夢幻傘帽與飄逸觸手' },
+      { id: 'starfish_patrick', name: '海星派大星', enName: 'Cute Starfish', tier: 3, unlockScore: 150, cost: 110, desc: '穿著花花短褲的呆萌海星寶寶' },
+      { id: 'neon_tetra', name: '霓虹燈魚', enName: 'Neon Tetra', tier: 4, unlockScore: 280, cost: 150, desc: '閃耀電光藍與紅寶石光芒' },
+      { id: 'purple_butterfly', name: '紫光蝴蝶魚', enName: 'Purple Butterflyfish', tier: 4, unlockScore: 280, cost: 170, desc: '優雅展翅的夢幻紫羅蘭小精靈' },
+      { id: 'smiling_turtle', name: '微笑小海龜', enName: 'Baby Sea Turtle', tier: 5, unlockScore: 450, cost: 220, desc: '花紋龜殼與暖暖微笑的幸運龜' },
+      { id: 'mini_dolphin', name: '迷你小海豚', enName: 'Mini Dolphin', tier: 5, unlockScore: 450, cost: 250, desc: '最喜歡跳躍轉圈的聰明小海豚' },
+      { id: 'baby_narwhal', name: '獨角鯨寶寶', enName: 'Baby Narwhal', tier: 6, unlockScore: 650, cost: 320, desc: '頭戴小皇冠與螺旋彩虹長角' },
+      { id: 'golden_arowana', name: '皇冠金龍魚', enName: 'Golden Arowana', tier: 6, unlockScore: 650, cost: 380, desc: '閃耀金鱗與王者寶石王冠' },
+      { id: 'mermaid_spirit', name: '夢幻美人魚精靈', enName: 'Mermaid Spirit', tier: 6, unlockScore: 650, cost: 450, desc: '海星髮飾、貝殼上衣與漸層閃亮魚尾' }
+    ];
+
+    /**
+     * =========================================================================
+     * 3. INDEPENDENT GAME STATE & PERSISTENCE (Kangxuan Book 5 Storage Keys)
+     * =========================================================================
+     */
+    const STORAGE_KEY = 'kangxuan_b5_aquarium_game_v1';
+    const WINDOW_NAME_PREFIX = 'KX_B5_AQUARIUM_SAVE:';
+
+    function getDefaultGameState() {
+      return {
+        coins: 30,              // 可用積分
+        totalScore: 0,          // 累積總分（決定階段解鎖）
+        streak: 0,              // 連勝紀錄
+        mode: 'sentences',      // 'sentences' | 'vocab'
+        sentenceIndex: 0,       // 上次練習到的課文題號
+        vocabIndex: 0,          // 上次練習到的單字題號
+        completedSentences: [], // 已回答通過的課文句子 ID 陣列
+        completedVocab: [],     // 已回答通過的重點單字 ID 陣列
+        ownedFish: [
+          // 預設贈送 1 隻橘子小丑魚
+          { uid: 'kx5-starter-1', speciesId: 'clownfish', size: 1.0 }
+        ],
+        lastSavedAt: null
+      };
+    }
+
+    let gameState = getDefaultGameState();
+
+    function sanitizeState(raw) {
+      const base = getDefaultGameState();
+      if (!raw || typeof raw !== 'object') return base;
+      return {
+        coins: Number.isFinite(Number(raw.coins)) ? Math.max(0, Number(raw.coins)) : base.coins,
+        totalScore: Number.isFinite(Number(raw.totalScore)) ? Math.max(0, Number(raw.totalScore)) : base.totalScore,
+        streak: Number.isFinite(Number(raw.streak)) ? Math.max(0, Number(raw.streak)) : base.streak,
+        mode: raw.mode === 'vocab' ? 'vocab' : 'sentences',
+        sentenceIndex: Number.isInteger(raw.sentenceIndex) && raw.sentenceIndex >= 0 && raw.sentenceIndex < LESSON_SENTENCES.length ? raw.sentenceIndex : 0,
+        vocabIndex: Number.isInteger(raw.vocabIndex) && raw.vocabIndex >= 0 && raw.vocabIndex < KEY_VOCABULARY.length ? raw.vocabIndex : 0,
+        completedSentences: Array.isArray(raw.completedSentences) ? [...new Set(raw.completedSentences.map(Number))] : [],
+        completedVocab: Array.isArray(raw.completedVocab) ? [...new Set(raw.completedVocab.map(Number))] : [],
+        ownedFish: Array.isArray(raw.ownedFish) && raw.ownedFish.length > 0
+          ? raw.ownedFish.map((f, idx) => ({
+              uid: f.uid || `kx5-pet-${idx}-${Date.now()}`,
+              speciesId: FISH_SPECIES.some(s => s.id === f.speciesId) ? f.speciesId : 'clownfish',
+              size: Number.isFinite(Number(f.size)) ? Math.min(1.35, Math.max(0.8, Number(f.size))) : 1.0
+            }))
+          : base.ownedFish,
+        lastSavedAt: raw.lastSavedAt || null
+      };
+    }
+
+    function loadState() {
+      let loadedData = null;
+
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          loadedData = JSON.parse(saved);
+        }
+      } catch (e) {
+        console.warn('localStorage unavailable, checking fallback storage:', e);
+      }
+
+      if (!loadedData && typeof window.name === 'string' && window.name.startsWith(WINDOW_NAME_PREFIX)) {
+        try {
+          loadedData = JSON.parse(window.name.slice(WINDOW_NAME_PREFIX.length));
+        } catch (e) {
+          console.warn('Could not parse window.name backup:', e);
+        }
+      }
+
+      if (loadedData) {
+        gameState = sanitizeState(loadedData);
+        updateSaveIndicator(true);
+        return true;
+      } else {
+        gameState = getDefaultGameState();
+        updateSaveIndicator(false);
+        return false;
+      }
+    }
+
+    function saveState() {
+      gameState.lastSavedAt = new Date().toISOString();
+      const serialized = JSON.stringify(gameState);
+
+      try {
+        localStorage.setItem(STORAGE_KEY, serialized);
+      } catch (e) {
+        console.warn('Could not write to localStorage:', e);
+      }
+
+      try {
+        window.name = WINDOW_NAME_PREFIX + serialized;
+      } catch (e) {
+        console.warn('Could not write to window.name:', e);
+      }
+
+      updateSaveIndicator(true);
+    }
+
+    function updateSaveIndicator(hasSaved) {
+      const badgeEl = document.getElementById('save-status-badge');
+      const timeEl = document.getElementById('save-time-text');
+      if (!badgeEl || !timeEl) return;
+
+      if (hasSaved && gameState.lastSavedAt) {
+        const d = new Date(gameState.lastSavedAt);
+        const hh = String(d.getHours()).padStart(2, '0');
+        const mm = String(d.getMinutes()).padStart(2, '0');
+        const ss = String(d.getSeconds()).padStart(2, '0');
+        badgeEl.textContent = '已自動存檔 ✓';
+        timeEl.textContent = `${hh}:${mm}:${ss} 更新`;
+      } else {
+        badgeEl.textContent = '自動存檔中';
+        timeEl.textContent = '尚未有紀錄';
+      }
+    }
+
+    function openSaveModal() {
+      const modal = document.getElementById('save-modal');
+      const summaryBox = document.getElementById('save-summary-box');
+      const exportInput = document.getElementById('export-code-input');
+
+      const timeLabel = gameState.lastSavedAt
+        ? new Date(gameState.lastSavedAt).toLocaleString('zh-TW', { hour12: false })
+        : '尚未存檔';
+
+      summaryBox.innerHTML = `
+        <div>🪙 目前可用積分：<span class="text-amber-600">${gameState.coins} 分</span> ｜ ⭐ 累積總分：<span class="text-emerald-600">${gameState.totalScore} 分</span> ｜ 🔥 連勝：<span class="text-rose-600">${gameState.streak} 次</span></div>
+        <div>📖 課文已過關：<span class="text-sky-700">${gameState.completedSentences.length} / ${LESSON_SENTENCES.length} 句</span> ｜ 🔤 單字已過關：<span class="text-indigo-700">${gameState.completedVocab.length} / ${KEY_VOCABULARY.length} 字</span></div>
+        <div>🐠 已擁有寵物魚：<span class="text-teal-700">${gameState.ownedFish.length} 隻</span>（自動記錄魚種與成長大小）</div>
+        <div class="text-[11px] text-slate-500 pt-1 border-t border-sky-200">🕒 最後存檔時間：${timeLabel}</div>
+      `;
+
+      try {
+        const compactPayload = {
+          c: gameState.coins,
+          t: gameState.totalScore,
+          s: gameState.streak,
+          m: gameState.mode === 'vocab' ? 1 : 0,
+          si: gameState.sentenceIndex,
+          vi: gameState.vocabIndex,
+          cs: gameState.completedSentences,
+          cv: gameState.completedVocab,
+          f: gameState.ownedFish.map(item => [item.speciesId, Number((item.size || 1).toFixed(2))])
+        };
+        const jsonStr = JSON.stringify(compactPayload);
+        exportInput.value = 'KX5_' + btoa(encodeURIComponent(jsonStr));
+      } catch (e) {
+        exportInput.value = '';
+      }
+
+      document.getElementById('import-code-input').value = '';
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeSaveModal() {
+      const modal = document.getElementById('save-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function copySaveCode() {
+      const input = document.getElementById('export-code-input');
+      input.select();
+      input.setSelectionRange(0, 99999);
+      try {
+        document.execCommand('copy');
+        showToast('📋 康軒第五冊進度代碼已複製到剪貼簿！', 'success');
+      } catch (e) {
+        showToast('請手動全選並複製代碼欄位內容喔！', 'warning');
+      }
+    }
+
+    function importSaveCode() {
+      const rawCode = document.getElementById('import-code-input').value.trim();
+      if (!rawCode) {
+        showToast('請先貼上進度代碼再按讀取喔！', 'warning');
+        return;
+      }
+
+      try {
+        let parsedObj = null;
+        if (rawCode.startsWith('KX5_') || rawCode.startsWith('AQ1_')) {
+          const decoded = decodeURIComponent(atob(rawCode.slice(4)));
+          const p = JSON.parse(decoded);
+          parsedObj = {
+            coins: p.c,
+            totalScore: p.t,
+            streak: p.s,
+            mode: p.m === 1 ? 'vocab' : 'sentences',
+            sentenceIndex: p.si,
+            vocabIndex: p.vi,
+            completedSentences: p.cs,
+            completedVocab: p.cv,
+            ownedFish: Array.isArray(p.f)
+              ? p.f.map((pair, idx) => ({
+                  uid: `kx5-code-${idx}-${Date.now()}`,
+                  speciesId: pair[0],
+                  size: pair[1] || 1.0
+                }))
+              : []
+          };
+        } else {
+          parsedObj = JSON.parse(rawCode);
+        }
+
+        gameState = sanitizeState(parsedObj);
+        saveState();
+        updateHeaderStats();
+        switchMode(gameState.mode);
+        renderFishShop();
+        initAquariumCreatures();
+        closeSaveModal();
+        showToast('🎉 成功還原康軒第五冊的學習進度與寵物魚！', 'success');
+      } catch (e) {
+        showToast('❌ 進度代碼格式不正確，請確認有完整複製喔！', 'warning');
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 4. WEB AUDIO API SOUND EFFECTS (Synthesized, No External URLs)
+     * =========================================================================
+     */
+    let audioCtx = null;
+    function getAudioContext() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) audioCtx = new AudioContext();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    function playSound(type) {
+      try {
+        const ctx = getAudioContext();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+
+        if (type === 'success') {
+          const notes = [523.25, 659.25, 783.99, 1046.50];
+          notes.forEach((freq, i) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, now + i * 0.08);
+            gain.gain.setValueAtTime(0.18, now + i * 0.08);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + 0.35);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + i * 0.08);
+            osc.stop(now + i * 0.08 + 0.36);
+          });
+        } else if (type === 'bubble') {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(320, now);
+          osc.frequency.exponentialRampToValueAtTime(780, now + 0.14);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.16);
+        } else if (type === 'buy') {
+          [587.33, 880, 1174.66].forEach((freq, i) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, now + i * 0.07);
+            gain.gain.setValueAtTime(0.16, now + i * 0.07);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.07 + 0.4);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + i * 0.07);
+            osc.stop(now + i * 0.07 + 0.42);
+          });
+        } else if (type === 'eat_bonus') {
+          [783.99, 1046.50].forEach((freq, i) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, now + i * 0.06);
+            gain.gain.setValueAtTime(0.16, now + i * 0.06);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.06 + 0.28);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + i * 0.06);
+            osc.stop(now + i * 0.06 + 0.3);
+          });
+        } else if (type === 'tryagain') {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(330, now);
+          osc.frequency.linearRampToValueAtTime(260, now + 0.22);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.25);
+        }
+      } catch (e) {}
+    }
+
+    /**
+     * =========================================================================
+     * 5. TEXT-TO-SPEECH (TTS) & WEB SPEECH RECOGNITION
+     * =========================================================================
+     */
+    function speakTarget(rate = 1.0) {
+      if (!('speechSynthesis' in window)) {
+        showToast('瀏覽器不支援語音朗讀功能 😢', 'warning');
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const item = getCurrentItem();
+      // Pronounce "PE" clearly as "P. E."
+      let textToSpeak = item.en.replace(/\bPE\b/g, 'P. E.');
+      const utterance = new SpeechSynthesisUtterance(textToSpeak);
+      utterance.lang = 'en-US';
+      utterance.rate = rate;
+      utterance.pitch = 1.05;
+
+      const voices = window.speechSynthesis.getVoices();
+      const enVoice = voices.find(v => v.lang === 'en-US' && (v.name.includes('Google') || v.name.includes('Samantha') || v.name.includes('Natural')))
+                   || voices.find(v => v.lang.startsWith('en'));
+      if (enVoice) utterance.voice = enVoice;
+
+      window.speechSynthesis.speak(utterance);
+    }
+
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let recognition = null;
+    let isRecording = false;
+
+    if (SpeechRecognition) {
+      recognition = new SpeechRecognition();
+      recognition.lang = 'en-US';
+      recognition.interimResults = true;
+      recognition.maxAlternatives = 3;
+
+      recognition.onstart = () => {
+        isRecording = true;
+        updateMicButtonUI(true);
+        const fbStatus = document.getElementById('feedback-status');
+        fbStatus.innerHTML = '<span class="text-rose-600 font-black animate-pulse">🎙️ 正在聆聽中... 請大聲念出英文！</span>';
+        const recText = document.getElementById('recognized-text');
+        recText.classList.remove('hidden');
+        recText.textContent = '...';
+      };
+
+      recognition.onresult = (event) => {
+        let interimTranscript = '';
+        let finalTranscript = '';
+
+        for (let i = event.resultIndex; i < event.results.length; ++i) {
+          if (event.results[i].isFinal) {
+            finalTranscript += event.results[i][0].transcript;
+          } else {
+            interimTranscript += event.results[i][0].transcript;
+          }
+        }
+
+        const recText = document.getElementById('recognized-text');
+        if (finalTranscript) {
+          recText.textContent = `聽到的內容：「${finalTranscript}」`;
+          evaluatePronunciation(finalTranscript);
+        } else if (interimTranscript) {
+          recText.textContent = `辨識中：「${interimTranscript}」`;
+        }
+      };
+
+      recognition.onerror = (event) => {
+        isRecording = false;
+        updateMicButtonUI(false);
+        const fbStatus = document.getElementById('feedback-status');
+        if (event.error === 'no-speech') {
+          fbStatus.innerHTML = '<span class="text-amber-600">🤔 沒有聽到聲音喔！請靠近麥克風再試一次。</span>';
+        } else if (event.error === 'not-allowed') {
+          fbStatus.innerHTML = '<span class="text-rose-600">🚫 麥克風權限被封鎖了！請允許瀏覽器使用麥克風，或使用下方「老師判定過關」。</span>';
+        } else {
+          fbStatus.innerHTML = `<span class="text-amber-600">⚠️ 語音辨識中斷 (${event.error})，請再按一次麥克風重試！</span>`;
+        }
+      };
+
+      recognition.onend = () => {
+        isRecording = false;
+        updateMicButtonUI(false);
+      };
+    }
+
+    function toggleRecognition() {
+      getAudioContext();
+      if (!SpeechRecognition) {
+        showToast('此瀏覽器不支援麥克風辨識，建議使用 Chrome 或 Edge，或點選「老師判定過關」！', 'warning');
+        return;
+      }
+      if (isRecording) {
+        recognition.stop();
+      } else {
+        window.speechSynthesis.cancel();
+        try {
+          recognition.start();
+        } catch (e) {
+          recognition.stop();
+          setTimeout(() => recognition.start(), 200);
+        }
+      }
+    }
+
+    function updateMicButtonUI(recording) {
+      const btn = document.getElementById('btn-mic');
+      const icon = document.getElementById('mic-icon');
+      const label = document.getElementById('mic-label');
+      if (recording) {
+        btn.classList.add('mic-recording');
+        icon.textContent = '⏹️';
+        label.textContent = '正在聆聽... (點擊停止)';
+      } else {
+        btn.classList.remove('mic-recording');
+        icon.textContent = '🎙️';
+        label.textContent = '點擊開始朗讀';
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 6. FORGIVING FUZZY MATCHING FOR ELEMENTARY STUDENTS
+     * =========================================================================
+     */
+    function normalizeText(str) {
+      return str
+        .toLowerCase()
+        .replace(/[’']/g, "'")
+        .replace(/\bdon't\b/g, 'do not')
+        .replace(/\bwhat's\b/g, 'what is')
+        .replace(/\bthat's\b/g, 'that is')
+        .replace(/\bit's\b/g, 'it is')
+        .replace(/\bi'm\b/g, 'i am')
+        .replace(/\bboka's\b/g, 'boka')
+        .replace(/\bboka\b/g, 'boka')
+        .replace(/\bp\.e\.\b/g, 'pe')
+        .replace(/\bp e\b/g, 'pe')
+        .replace(/\bphysical education\b/g, 'pe')
+        .replace(/\bfavourite\b/g, 'favorite')
+        .replace(/[^a-z0-9\s]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function expandWordToken(word) {
+      const clean = word.toLowerCase().replace(/[’']/g, "'").replace(/[^a-z0-9']/g, '');
+      const map = {
+        "don't": ["do", "not"],
+        "what's": ["what", "is"],
+        "that's": ["that", "is"],
+        "it's": ["it", "is"],
+        "i'm": ["i", "am"],
+        "boka's": ["boka"]
+      };
+      return map[clean] || [clean];
+    }
+
+    // Phonetic tolerance for character names like Boka / Jello that Web Speech might transcribe slightly differently
+    function isCharacterOrNearMatch(tw, spokenWords) {
+      if (tw === 'boka') {
+        return spokenWords.some(sw => ['boka', 'boca', 'boker', 'poka', 'buka', 'boga', 'volga'].includes(sw) || sw.startsWith('bok'));
+      }
+      if (tw === 'jello') {
+        return spokenWords.some(sw => ['jello', 'jelo', 'yellow', 'cello', 'hello', 'jella'].includes(sw));
+      }
+      return false;
+    }
+
+    function evaluatePronunciation(spokenRaw) {
+      const item = getCurrentItem();
+      const targetNorm = normalizeText(item.en);
+      const spokenNorm = normalizeText(spokenRaw);
+
+      const targetWords = targetNorm.split(' ').filter(Boolean);
+      const spokenWords = spokenNorm.split(' ').filter(Boolean);
+
+      let isSpecialMatch = false;
+      if (item.alt) {
+        isSpecialMatch = item.alt.some(a => spokenNorm.includes(normalizeText(a)));
+      }
+
+      let matchedCount = 0;
+      const spokenSet = new Set(spokenWords);
+
+      targetWords.forEach(tw => {
+        if (spokenSet.has(tw) || isCharacterOrNearMatch(tw, spokenWords)) {
+          matchedCount++;
+        } else {
+          const stemMatch = spokenWords.some(sw =>
+            (sw.length > 3 && tw.length > 3 && (sw.startsWith(tw.slice(0, -1)) || tw.startsWith(sw.slice(0, -1))))
+          );
+          if (stemMatch) matchedCount += 0.85;
+        }
+      });
+
+      const accuracy = isSpecialMatch ? 1 : (targetWords.length > 0 ? matchedCount / targetWords.length : 0);
+
+      highlightTargetWords(item.en, spokenSet, spokenWords, isSpecialMatch);
+
+      if (accuracy >= 0.7) {
+        handlePassSuccess(Math.round(accuracy * 100));
+      } else {
+        playSound('tryagain');
+        gameState.streak = 0;
+        saveState();
+        updateHeaderStats();
+
+        const fbBox = document.getElementById('feedback-box');
+        fbBox.className = 'bg-orange-50 border-2 border-orange-300 rounded-2xl p-3 mb-4 min-h-[76px] flex flex-col items-center justify-center text-center transition-all';
+        document.getElementById('feedback-status').innerHTML =
+          `<span class="text-orange-600 font-black">💪 差一點點喔！（準確度 ${Math.round(accuracy * 100)}%）橘色的字再念清楚一點，加油！</span>`;
+      }
+    }
+
+    function highlightTargetWords(originalText, spokenSet, spokenWords = [], forceAllGreen = false) {
+      const container = document.getElementById('target-english');
+      const rawTokens = originalText.split(' ');
+
+      container.innerHTML = rawTokens.map(token => {
+        if (forceAllGreen) {
+          return `<span class="text-emerald-600 inline-block transition-transform scale-105">${token}</span>`;
+        }
+        const expanded = expandWordToken(token);
+        const isMatched = expanded.every(w =>
+          spokenSet.has(w) ||
+          isCharacterOrNearMatch(w, spokenWords) ||
+          Array.from(spokenSet).some(sw => sw.length > 3 && w.length > 3 && (sw.startsWith(w.slice(0, -1)) || w.startsWith(sw.slice(0, -1))))
+        );
+        if (isMatched) {
+          return `<span class="text-emerald-600 inline-block transition-transform">${token}</span>`;
+        } else {
+          return `<span class="text-orange-500 underline decoration-wavy decoration-orange-300 inline-block">${token}</span>`;
+        }
+      }).join(' ');
+    }
+
+    function manualPass() {
+      getAudioContext();
+      const item = getCurrentItem();
+      highlightTargetWords(item.en, new Set(), [], true);
+      document.getElementById('recognized-text').classList.remove('hidden');
+      document.getElementById('recognized-text').textContent = '✨ 老師已確認發音通過！';
+      handlePassSuccess(100);
+    }
+
+    function handlePassSuccess(percent) {
+      playSound('success');
+      const item = getCurrentItem();
+      const isSentence = gameState.mode === 'sentences';
+      const basePoints = isSentence ? 20 : 10;
+
+      gameState.streak += 1;
+      const streakBonus = gameState.streak >= 3 ? 5 : 0;
+      const earned = basePoints + streakBonus;
+
+      gameState.coins += earned;
+      gameState.totalScore += earned;
+
+      if (isSentence && !gameState.completedSentences.includes(item.id)) {
+        gameState.completedSentences.push(item.id);
+      } else if (!isSentence && !gameState.completedVocab.includes(item.id)) {
+        gameState.completedVocab.push(item.id);
+      }
+
+      saveState();
+      updateHeaderStats();
+      renderFishShop();
+      renderItemSelector();
+
+      const fbBox = document.getElementById('feedback-box');
+      fbBox.className = 'bg-emerald-50 border-2 border-emerald-400 rounded-2xl p-3 mb-4 min-h-[76px] flex flex-col items-center justify-center text-center transition-all';
+      document.getElementById('feedback-status').innerHTML =
+        `<span class="text-emerald-700 font-black text-base">🎉 太棒了！發音超標準（${percent}%）！獲得 +${earned} 分 ${streakBonus ? '(含連勝獎勵!)' : ''}</span>`;
+      document.getElementById('completed-star').classList.remove('hidden');
+
+      spawnFloatingScore(`+${earned} 分! 🪙`);
+      for (let i = 0; i < 8; i++) spawnBubble(Math.random() * canvasWidth, canvasHeight - 10);
+    }
+
+    function spawnFloatingScore(text) {
+      const card = document.getElementById('practice-card');
+      const el = document.createElement('div');
+      el.className = 'float-score absolute top-1/3 left-1/2 -translate-x-1/2 bg-amber-400 text-amber-950 font-black text-xl px-4 py-1.5 rounded-full shadow-xl border-2 border-white z-20';
+      el.textContent = text;
+      card.appendChild(el);
+      setTimeout(() => el.remove(), 1450);
+    }
+
+    /**
+     * =========================================================================
+     * 7. PRACTICE NAVIGATION & UI RENDERING
+     * =========================================================================
+     */
+    function getCurrentList() {
+      return gameState.mode === 'sentences' ? LESSON_SENTENCES : KEY_VOCABULARY;
+    }
+
+    function getCurrentIndex() {
+      return gameState.mode === 'sentences' ? gameState.sentenceIndex : gameState.vocabIndex;
+    }
+
+    function getCurrentItem() {
+      const list = getCurrentList();
+      return list[getCurrentIndex()] || list[0];
+    }
+
+    function switchMode(newMode) {
+      if (isRecording && recognition) recognition.stop();
+      gameState.mode = newMode;
+      saveState();
+
+      const tabS = document.getElementById('tab-sentences');
+      const tabV = document.getElementById('tab-vocab');
+
+      if (newMode === 'sentences') {
+        tabS.className = 'py-2.5 px-3 rounded-xl font-black text-sm sm:text-base transition flex items-center justify-center gap-2 bg-gradient-to-r from-sky-500 to-blue-600 text-white shadow';
+        tabV.className = 'py-2.5 px-3 rounded-xl font-black text-sm sm:text-base transition flex items-center justify-center gap-2 text-sky-700 hover:bg-sky-50';
+      } else {
+        tabV.className = 'py-2.5 px-3 rounded-xl font-black text-sm sm:text-base transition flex items-center justify-center gap-2 bg-gradient-to-r from-indigo-500 to-purple-600 text-white shadow';
+        tabS.className = 'py-2.5 px-3 rounded-xl font-black text-sm sm:text-base transition flex items-center justify-center gap-2 text-sky-700 hover:bg-sky-50';
+      }
+
+      renderItemSelector();
+      renderPracticeItem();
+    }
+
+    function renderItemSelector() {
+      const selector = document.getElementById('item-selector');
+      const list = getCurrentList();
+      const idx = getCurrentIndex();
+      const completedArr = gameState.mode === 'sentences' ? gameState.completedSentences : gameState.completedVocab;
+
+      selector.innerHTML = list.map((item, i) => {
+        const done = completedArr.includes(item.id) ? '⭐ ' : '';
+        const preview = item.en.length > 24 ? item.en.slice(0, 24) + '...' : item.en;
+        return `<option value="${i}" ${i === idx ? 'selected' : ''}>${done}${item.id}. ${preview}</option>`;
+      }).join('');
+
+      document.getElementById('progress-text').textContent = `已完成 ${completedArr.length} / ${list.length}`;
+    }
+
+    function renderPracticeItem() {
+      const list = getCurrentList();
+      const idx = getCurrentIndex();
+      const item = list[idx];
+      const isSentence = gameState.mode === 'sentences';
+      const completedArr = isSentence ? gameState.completedSentences : gameState.completedVocab;
+
+      document.getElementById('badge-category').textContent = isSentence ? '📖 課文對話' : `🔤 ${item.tag}`;
+      document.getElementById('badge-points').textContent = isSentence ? '過關 +20 分' : '過關 +10 分';
+      document.getElementById('current-number').textContent = item.id;
+      document.getElementById('total-number').textContent = `/ ${list.length}`;
+
+      const speakerBadge = document.getElementById('speaker-badge');
+      if (isSentence && item.speaker) {
+        speakerBadge.classList.remove('hidden');
+        speakerBadge.textContent = item.speaker;
+      } else {
+        speakerBadge.classList.add('hidden');
+      }
+
+      const star = document.getElementById('completed-star');
+      if (completedArr.includes(item.id)) {
+        star.classList.remove('hidden');
+      } else {
+        star.classList.add('hidden');
+      }
+
+      const targetEl = document.getElementById('target-english');
+      targetEl.textContent = item.en;
+      targetEl.className = isSentence
+        ? 'text-2xl sm:text-3xl font-black text-slate-800 leading-snug tracking-wide my-2 break-words max-w-full'
+        : 'text-3xl sm:text-5xl font-black text-indigo-900 leading-snug tracking-wide my-2 break-words max-w-full';
+
+      document.getElementById('target-chinese').textContent = item.zh;
+
+      const hintEl = document.getElementById('target-hint');
+      if (item.en.includes('PE')) {
+        hintEl.textContent = '💡 小提示：PE 念作字母 "P - E" 喔！';
+      } else if (item.en.includes('Boka') || item.en.includes('Jello')) {
+        hintEl.textContent = '💡 小提示：Boka 念作 /ˈbokə/，Jello 念作 /ˈdʒɛlo/！';
+      } else {
+        hintEl.textContent = '';
+      }
+
+      const fbBox = document.getElementById('feedback-box');
+      fbBox.className = 'bg-slate-50 border-2 border-slate-200 rounded-2xl p-3 mb-4 min-h-[76px] flex flex-col items-center justify-center text-center transition-all';
+      document.getElementById('feedback-status').innerHTML = '👆 先按「聽示範」熟悉發音，再按「點擊開始朗讀」大聲念出來！';
+      const recText = document.getElementById('recognized-text');
+      recText.classList.add('hidden');
+      recText.textContent = '';
+
+      document.getElementById('item-selector').value = idx;
+    }
+
+    function selectItem(index) {
+      if (isRecording && recognition) recognition.stop();
+      if (gameState.mode === 'sentences') {
+        gameState.sentenceIndex = index;
+      } else {
+        gameState.vocabIndex = index;
+      }
+      saveState();
+      renderPracticeItem();
+    }
+
+    function nextItem() {
+      const list = getCurrentList();
+      const nextIdx = (getCurrentIndex() + 1) % list.length;
+      selectItem(nextIdx);
+    }
+
+    function prevItem() {
+      const list = getCurrentList();
+      const prevIdx = (getCurrentIndex() - 1 + list.length) % list.length;
+      selectItem(prevIdx);
+    }
+
+    function updateHeaderStats() {
+      document.getElementById('ui-coins').textContent = gameState.coins;
+      document.getElementById('ui-total-score').textContent = gameState.totalScore;
+      document.getElementById('ui-streak').textContent = gameState.streak;
+      document.getElementById('tank-count-badge').textContent = `${gameState.ownedFish.length} 隻寵物`;
+
+      const tiers = [60, 150, 280, 450, 650];
+      const nextThreshold = tiers.find(t => gameState.totalScore < t);
+      const prevThreshold = [...tiers].reverse().find(t => gameState.totalScore >= t) || 0;
+
+      const labelEl = document.getElementById('unlock-tier-label');
+      const numEl = document.getElementById('unlock-tier-numbers');
+      const barEl = document.getElementById('unlock-progress-bar');
+
+      if (!nextThreshold) {
+        labelEl.textContent = '👑 恭喜！已解鎖全部 12 種傳說海洋生物！';
+        numEl.textContent = `${gameState.totalScore} 分 (全制霸)`;
+        barEl.style.width = '100%';
+      } else {
+        const diff = nextThreshold - gameState.totalScore;
+        const pct = Math.min(100, Math.max(5, ((gameState.totalScore - prevThreshold) / (nextThreshold - prevThreshold)) * 100));
+        labelEl.textContent = `🔓 再累積 ${diff} 分解鎖下一階段新品種！`;
+        numEl.textContent = `${gameState.totalScore} / ${nextThreshold} 分`;
+        barEl.style.width = `${pct}%`;
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 8. CUTE CHIBI CARTOON SVG GENERATOR & PET SHOP
+     * =========================================================================
+     */
+    function getChibiFaceSVG(cx, cy, scale = 1, mouthType = 'smile') {
+      return `
+        <g transform="translate(${cx}, ${cy}) scale(${scale})">
+          <ellipse cx="-6.5" cy="4.2" rx="3.4" ry="2.1" fill="#ff7eb3" opacity="0.72" />
+          <ellipse cx="9.5" cy="4.2" rx="3.4" ry="2.1" fill="#ff7eb3" opacity="0.72" />
+          <circle cx="-3.5" cy="0" r="4.3" fill="#1e1b4b" />
+          <circle cx="-4.8" cy="-1.5" r="1.65" fill="#ffffff" />
+          <circle cx="-2.1" cy="1.3" r="0.85" fill="#ffffff" />
+          <circle cx="6.5" cy="0" r="4.3" fill="#1e1b4b" />
+          <circle cx="5.2" cy="-1.5" r="1.65" fill="#ffffff" />
+          <circle cx="7.9" cy="1.3" r="0.85" fill="#ffffff" />
+          ${mouthType === 'cat'
+            ? `<path d="M -0.8,3.6 Q 0.4,5.4 1.6,3.8 Q 2.8,5.4 4.0,3.6" fill="none" stroke="#1e1b4b" stroke-width="1.5" stroke-linecap="round"/>`
+            : mouthType === 'o'
+            ? `<ellipse cx="1.6" cy="4.3" rx="2.1" ry="2.4" fill="#fb7185" stroke="#1e1b4b" stroke-width="1.2"/>`
+            : `<path d="M -0.6,3.6 Q 1.6,6.2 3.8,3.6" fill="none" stroke="#1e1b4b" stroke-width="1.6" stroke-linecap="round"/>`
+          }
+        </g>
+      `;
+    }
+
+    function getSpeciesIconSVG(species, size = 56, uniqueKey = 'shop') {
+      const uid = `${species.id}-${uniqueKey}`;
+      let artwork = '';
+
+      switch (species.id) {
+        case 'clownfish':
+          artwork = `
+            <defs>
+              <linearGradient id="grad-${uid}" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#ff9a44"/>
+                <stop offset="55%" stop-color="#ff6b2b"/>
+                <stop offset="100%" stop-color="#e13b00"/>
+              </linearGradient>
+            </defs>
+            <g class="pet-wag">
+              <path d="M 18,34 Q 4,20 7,34 Q 4,48 18,34 Z" fill="url(#grad-${uid})" stroke="#1e1b4b" stroke-width="2" stroke-linejoin="round"/>
+            </g>
+            <path d="M 27,18 Q 35,8 43,19 Z" fill="#ff7b39" stroke="#1e1b4b" stroke-width="1.8"/>
+            <path d="M 28,48 Q 34,56 40,48 Z" fill="#ff7b39" stroke="#1e1b4b" stroke-width="1.8"/>
+            <ellipse cx="37" cy="34" rx="21" ry="15.5" fill="url(#grad-${uid})" stroke="#1e1b4b" stroke-width="2"/>
+            <path d="M 25,20.5 Q 28,34 25,47.5 Q 30,48.5 32,47.5 Q 34,34 32,20.5 Q 29,19.5 25,20.5 Z" fill="#ffffff" stroke="#1e1b4b" stroke-width="1.8"/>
+            <path d="M 41,19.5 Q 43,34 41,48.5 Q 45.5,47.5 47,46 Q 48.5,34 47,22 Q 45,20.5 41,19.5 Z" fill="#ffffff" stroke="#1e1b4b" stroke-width="1.8"/>
+            <ellipse cx="35" cy="38" rx="5.5" ry="3.8" transform="rotate(-18 35 38)" fill="#ff9e5e" stroke="#1e1b4b" stroke-width="1.6"/>
+            <ellipse cx="36" cy="23" rx="9" ry="2.2" fill="#ffffff" opacity="0.45"/>
+            ${getChibiFaceSVG(47, 33, 0.92, 'cat')}
+          `;
+          break;
+
+        case 'lemon_damselfish':
+          artwork = `
+            <defs>
+              <linearGradient id="grad-${uid}" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#fef08a"/>
+                <stop offset="60%" stop-color="#facc15"/>
+                <stop offset="100%" stop-color="#eab308"/>
+              </linearGradient>
+            </defs>
+            <g class="pet-wag">
+              <path d="M 19,34 L 6,21 Q 11,34 6,47 Z" fill="#38bdf8" stroke="#1e1b4b" stroke-width="2" stroke-linejoin="round"/>
+            </g>
+            <path d="M 26,18 Q 36,9 45,20 Z" fill="#38bdf8" stroke="#1e1b4b" stroke-width="1.8"/>
+            <ellipse cx="37" cy="34" rx="20" ry="16.5" fill="url(#grad-${uid})" stroke="#1e1b4b" stroke-width="2"/>
+            <path d="M 21,25 Q 37,16 52,25" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round"/>
+            <ellipse cx="34" cy="39" rx="5.5" ry="3.5" fill="#7dd3fc" stroke="#1e1b4b" stroke-width="1.5"/>
+            <ellipse cx="36" cy="23" rx="8" ry="2" fill="#ffffff" opacity="0.6"/>
+            ${getChibiFaceSVG(45, 34, 0.96, 'smile')}
+          `;
+          break;
+
+        case 'pink_puffer':
+          artwork = `
+            <defs>
+              <radialGradient id="grad-${uid}" cx="45%" cy="35%" r="60%">
+                <stop offset="0%" stop-color="#fbcfe8"/>
+                <stop offset="65%" stop-color="#f472b6"/>
+                <stop offset="100%" stop-color="#db2777"/>
+              </radialGradient>
+            </defs>
+            <g stroke="#1e1b4b" stroke-width="1.6" fill="#fdf2f8">
+              <polygon points="35,14 32,9 38,14"/>
+              <polygon points="23,19 18,14 25,17"/>
+              <polygon points="47,19 52,14 45,17"/>
+              <polygon points="21,47 16,52 24,49"/>
+              <polygon points="48,47 53,52 45,49"/>
+            </g>
+            <g class="pet-wag">
+              <path d="M 16,34 L 5,25 L 7,43 Z" fill="#f9a8d4" stroke="#1e1b4b" stroke-width="1.8" stroke-linejoin="round"/>
+            </g>
+            <circle cx="36" cy="34" r="19.5" fill="url(#grad-${uid})" stroke="#1e1b4b" stroke-width="2"/>
+            <path d="M 18,37 Q 36,53 54,37 Q 50,53 36,53 Q 22,53 18,37 Z" fill="#fff1f2"/>
+            <ellipse cx="26" cy="36" rx="4.5" ry="3.2" fill="#fbcfe8" stroke="#1e1b4b" stroke-width="1.5"/>
+            <ellipse cx="34" cy="20" rx="7" ry="2.2" fill="#ffffff" opacity="0.55"/>
+            ${getChibiFaceSVG(42, 33, 1.0, 'o')}
+          `;
+          break;
+
+        case 'strawberry_jelly':
+          artwork = `
+            <defs>
+              <linearGradient id="grad-${uid}" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#ff85a1"/>
+                <stop offset="60%" stop-color="#f43f5e" stop-opacity="0.88"/>
+                <stop offset="100%" stop-color="#fda4af" stop-opacity="0.92"/>
+              </linearGradient>
+            </defs>
+            <g class="pet-wag" fill="none" stroke-linecap="round">
+              <path d="M 21,37 Q 16,47 22,56" stroke="#fb7185" stroke-width="3.2"/>
+              <path d="M 28,38 Q 33,49 27,59" stroke="#fda4af" stroke-width="3.5"/>
+              <path d="M 36,38 Q 31,49 37,59" stroke="#f43f5e" stroke-width="3.5"/>
+              <path d="M 44,37 Q 49,47 43,56" stroke="#fda4af" stroke-width="3.2"/>
+            </g>
+            <path d="M 13,34 C 13,11 51,11 51,34 C 46,39 41,35 36,38 C 31,35 26,39 21,36 C 17,39 13,36 13,34 Z" fill="url(#grad-${uid})" stroke="#1e1b4b" stroke-width="2"/>
+            <circle cx="22" cy="19" r="1.4" fill="#ffe4e6"/>
+            <circle cx="43" cy="18" r="1.4" fill="#ffe4e6"/>
+            <path d="M 21,16 Q 32,11 41,15" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" opacity="0.7"/>
+            ${getChibiFaceSVG(31, 27, 0.94, 'cat')}
+          `;
+          break;
+
+        case 'starfish_patrick':
+          artwork = `
+            <defs>
+              <linearGradient id="grad-${uid}" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#ff9e9e"/>
+                <stop offset="100%" stop-color="#fb7185"/>
+              </linearGradient>
+            </defs>
+            <path d="M 32,6 C 36,6 38,20 41,22 C 44,24 58,21 59,25 C 60,29 48,36 47,40 C 46,44 53,57 49,59 C 45,61 36,50 32,50 C 28,50 19,61 15,59 C 11,57 18,44 17,40 C 16,36 4,29 5,25 C 6,21 20,24 23,22 C 26,20 28,6 32,6 Z" fill="url(#grad-${uid})" stroke="#1e1b4b" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M 18,41 Q 32,44 46,41 L 49,50 Q 38,52 32,48 Q 26,52 15,50 Z" fill="#a3e635" stroke="#1e1b4b" stroke-width="1.6"/>
+            <circle cx="24" cy="46" r="2" fill="#c084fc"/>
+            <circle cx="40" cy="46" r="2" fill="#c084fc"/>
+            ${getChibiFaceSVG(31, 30, 0.95, 'smile')}
+          `;
+          break;
+
+        case 'neon_tetra':
+          artwork = `
+            <defs>
+              <linearGradient id="grad-${uid}" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#ef4444"/>
+                <stop offset="50%" stop-color="#3b82f6"/>
+                <stop offset="100%" stop-color="#06b6d4"/>
+              </linearGradient>
+            </defs>
+            <g class="pet-wag">
+              <path d="M 16,34 L 4,23 L 9,34 L 4,45 Z" fill="#fb7185" stroke="#1e1b4b" stroke-width="1.8" stroke-linejoin="round"/>
+            </g>
+            <path d="M 28,21 Q 35,12 41,21 Z" fill="#38bdf8" stroke="#1e1b4b" stroke-width="1.6"/>
+            <ellipse cx="36" cy="34" rx="22" ry="13.5" fill="#e0f2fe" stroke="#1e1b4b" stroke-width="2"/>
+            <path d="M 15,35 Q 28,47 42,45 Q 34,35 15,35 Z" fill="#f43f5e"/>
+            <path d="M 17,31 Q 35,27 52,31" fill="none" stroke="#00f5d4" stroke-width="4.5" stroke-linecap="round"/>
+            <path d="M 17,31 Q 35,27 52,31" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round"/>
+            ${getChibiFaceSVG(46, 33, 0.88, 'smile')}
+          `;
+          break;
+
+        case 'purple_butterfly':
+          artwork = `
+            <defs>
+              <linearGradient id="grad-${uid}" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#e879f9"/>
+                <stop offset="50%" stop-color="#a855f7"/>
+                <stop offset="100%" stop-color="#6366f1"/>
+              </linearGradient>
+            </defs>
+            <g class="pet-wag">
+              <path d="M 28,22 C 14,6 6,18 18,32 C 6,44 14,58 28,45 Z" fill="url(#grad-${uid})" stroke="#1e1b4b" stroke-width="2"/>
+              <circle cx="16" cy="20" r="2.5" fill="#fef08a"/>
+              <circle cx="16" cy="46" r="2.5" fill="#fef08a"/>
+            </g>
+            <ellipse cx="38" cy="34" rx="18" ry="15" fill="#f3e8ff" stroke="#1e1b4b" stroke-width="2"/>
+            <path d="M 23,26 Q 38,18 52,27 Q 45,35 23,26 Z" fill="url(#grad-${uid})"/>
+            <ellipse cx="34" cy="38" rx="6" ry="3.5" fill="#d8b4fe" stroke="#1e1b4b" stroke-width="1.5"/>
+            ${getChibiFaceSVG(45, 34, 0.92, 'cat')}
+          `;
+          break;
+
+        case 'smiling_turtle':
+          artwork = `
+            <defs>
+              <radialGradient id="grad-${uid}" cx="45%" cy="35%" r="60%">
+                <stop offset="0%" stop-color="#6ee7b7"/>
+                <stop offset="60%" stop-color="#10b981"/>
+                <stop offset="100%" stop-color="#047857"/>
+              </radialGradient>
+            </defs>
+            <g class="pet-wag">
+              <ellipse cx="22" cy="45" rx="9" ry="4.5" transform="rotate(25 22 45)" fill="#86efac" stroke="#1e1b4b" stroke-width="1.8"/>
+              <ellipse cx="42" cy="46" rx="10" ry="4.8" transform="rotate(-18 42 46)" fill="#4ade80" stroke="#1e1b4b" stroke-width="1.8"/>
+            </g>
+            <circle cx="51" cy="33" r="9.5" fill="#86efac" stroke="#1e1b4b" stroke-width="2"/>
+            <path d="M 12,38 C 12,17 46,17 46,38 Z" fill="url(#grad-${uid})" stroke="#1e1b4b" stroke-width="2"/>
+            <rect x="10" y="36" width="38" height="5" rx="2.5" fill="#fef08a" stroke="#1e1b4b" stroke-width="1.8"/>
+            <path d="M 22,23 L 29,20 L 36,23 L 34,31 L 24,31 Z" fill="none" stroke="#064e3b" stroke-width="1.6" opacity="0.65"/>
+            ${getChibiFaceSVG(50, 32, 0.78, 'smile')}
+          `;
+          break;
+
+        case 'mini_dolphin':
+          artwork = `
+            <defs>
+              <linearGradient id="grad-${uid}" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#7dd3fc"/>
+                <stop offset="65%" stop-color="#38bdf8"/>
+                <stop offset="100%" stop-color="#0284c7"/>
+              </linearGradient>
+            </defs>
+            <g class="pet-wag">
+              <path d="M 14,38 Q 4,28 7,38 Q 4,48 14,38 Z" fill="#0284c7" stroke="#1e1b4b" stroke-width="1.8"/>
+            </g>
+            <path d="M 28,21 Q 24,10 36,20 Z" fill="#0284c7" stroke="#1e1b4b" stroke-width="1.8"/>
+            <path d="M 13,38 C 16,20 44,17 53,31 C 59,32 60,37 54,39 C 46,45 24,45 13,38 Z" fill="url(#grad-${uid})" stroke="#1e1b4b" stroke-width="2"/>
+            <path d="M 18,38 C 28,43 44,43 52,38 C 44,39 28,39 18,38 Z" fill="#f0f9ff"/>
+            <ellipse cx="35" cy="40" rx="6.5" ry="3.2" transform="rotate(28 35 40)" fill="#38bdf8" stroke="#1e1b4b" stroke-width="1.6"/>
+            ${getChibiFaceSVG(45, 31, 0.85, 'cat')}
+          `;
+          break;
+
+        case 'baby_narwhal':
+          artwork = `
+            <defs>
+              <linearGradient id="grad-${uid}" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#93c5fd"/>
+                <stop offset="100%" stop-color="#60a5fa"/>
+              </linearGradient>
+              <linearGradient id="horn-${uid}" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#fde047"/>
+                <stop offset="50%" stop-color="#f472b6"/>
+                <stop offset="100%" stop-color="#38bdf8"/>
+              </linearGradient>
+            </defs>
+            <g class="pet-wag">
+              <path d="M 13,37 L 4,28 L 7,37 L 4,46 Z" fill="#60a5fa" stroke="#1e1b4b" stroke-width="1.8" stroke-linejoin="round"/>
+            </g>
+            <polygon points="48,26 63,18 50,31" fill="url(#horn-${uid})" stroke="#1e1b4b" stroke-width="1.6" stroke-linejoin="round"/>
+            <ellipse cx="32" cy="36" rx="20" ry="14.5" fill="url(#grad-${uid})" stroke="#1e1b4b" stroke-width="2"/>
+            <path d="M 15,39 Q 32,50 49,39 Q 45,50 32,50 Q 19,50 15,39 Z" fill="#eff6ff"/>
+            <polygon points="27,21 29,14 33,19 37,14 39,21" fill="#facc15" stroke="#1e1b4b" stroke-width="1.5" stroke-linejoin="round"/>
+            <ellipse cx="30" cy="41" rx="5.5" ry="3.2" transform="rotate(20 30 41)" fill="#93c5fd" stroke="#1e1b4b" stroke-width="1.5"/>
+            ${getChibiFaceSVG(40, 34, 0.88, 'smile')}
+          `;
+          break;
+
+        case 'golden_arowana':
+          artwork = `
+            <defs>
+              <linearGradient id="grad-${uid}" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#fef08a"/>
+                <stop offset="45%" stop-color="#f59e0b"/>
+                <stop offset="100%" stop-color="#d97706"/>
+              </linearGradient>
+            </defs>
+            <g class="pet-wag">
+              <path d="M 15,36 Q 3,23 6,36 Q 3,49 15,36 Z" fill="#ef4444" stroke="#1e1b4b" stroke-width="1.8"/>
+            </g>
+            <path d="M 18,24 Q 32,14 44,23 Z" fill="#fbbf24" stroke="#1e1b4b" stroke-width="1.6"/>
+            <ellipse cx="35" cy="36" rx="23" ry="13.5" fill="url(#grad-${uid})" stroke="#1e1b4b" stroke-width="2"/>
+            <path d="M 24,32 A 4,4 0 0,1 24,40 M 30,30 A 4,4 0 0,1 30,38 M 30,36 A 4,4 0 0,1 30,44" fill="none" stroke="#fef9c3" stroke-width="1.6" stroke-linecap="round"/>
+            <path d="M 55,40 Q 61,45 58,49" fill="none" stroke="#ef4444" stroke-width="2" stroke-linecap="round"/>
+            <polygon points="38,22 40,13 44,19 48,13 50,22" fill="#fde047" stroke="#1e1b4b" stroke-width="1.6" stroke-linejoin="round"/>
+            <circle cx="44" cy="19" r="1.6" fill="#ef4444"/>
+            ${getChibiFaceSVG(46, 35, 0.86, 'smile')}
+          `;
+          break;
+
+        case 'mermaid_spirit':
+          artwork = `
+            <defs>
+              <linearGradient id="tail-${uid}" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#2dd4bf"/>
+                <stop offset="50%" stop-color="#38bdf8"/>
+                <stop offset="100%" stop-color="#c084fc"/>
+              </linearGradient>
+              <linearGradient id="hair-${uid}" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#f472b6"/>
+                <stop offset="100%" stop-color="#db2777"/>
+              </linearGradient>
+            </defs>
+            <g class="pet-wag">
+              <path d="M 28,39 C 18,41 11,36 8,29 C 3,34 4,41 10,43 C 4,46 5,53 12,54 C 14,47 21,46 31,44 Z" fill="url(#tail-${uid})" stroke="#1e1b4b" stroke-width="1.8" stroke-linejoin="round"/>
+            </g>
+            <path d="M 26,20 C 17,22 15,34 22,38 C 28,38 35,34 35,24 Z" fill="url(#hair-${uid})" stroke="#1e1b4b" stroke-width="1.8"/>
+            <ellipse cx="35" cy="36" rx="7.5" ry="7" fill="#fde68a" stroke="#1e1b4b" stroke-width="1.8"/>
+            <circle cx="33" cy="36" r="2.6" fill="#f472b6" stroke="#1e1b4b" stroke-width="1.2"/>
+            <circle cx="38" cy="36" r="2.6" fill="#f472b6" stroke="#1e1b4b" stroke-width="1.2"/>
+            <circle cx="37" cy="22" r="10.5" fill="#fde68a" stroke="#1e1b4b" stroke-width="1.9"/>
+            <path d="M 26,21 C 27,10 47,10 48,21 C 44,16 39,19 36,16 C 33,19 29,17 26,21 Z" fill="url(#hair-${uid})" stroke="#1e1b4b" stroke-width="1.8"/>
+            <polygon points="29,13 30.5,9.5 32,13 35.5,13.5 32.8,15.8 33.6,19.2 30.5,17.2 27.4,19.2 28.2,15.8 25.5,13.5" fill="#fde047" stroke="#1e1b4b" stroke-width="1.1"/>
+            ${getChibiFaceSVG(36, 22, 0.82, 'cat')}
+          `;
+          break;
+      }
+
+      return `<svg width="${size}" height="${size}" viewBox="0 0 64 64" class="mx-auto overflow-visible">${artwork}</svg>`;
+    }
+
+    function renderFishShop() {
+      const grid = document.getElementById('fish-shop-grid');
+      grid.innerHTML = FISH_SPECIES.map(sp => {
+        const isUnlocked = gameState.totalScore >= sp.unlockScore;
+        const canAfford = gameState.coins >= sp.cost;
+        const ownedCount = gameState.ownedFish.filter(f => f.speciesId === sp.id).length;
+
+        if (!isUnlocked) {
+          return `
+            <div class="bg-slate-100 border-2 border-slate-200 rounded-2xl p-2.5 flex flex-col items-center justify-between text-center opacity-80">
+              <div class="w-full flex justify-between items-center text-[10px] font-black text-slate-400">
+                <span>階段 ${sp.tier}</span>
+                <span>🔒 未解鎖</span>
+              </div>
+              <div class="my-1.5 text-3xl filter grayscale opacity-50">❓</div>
+              <div class="text-xs font-black text-slate-600">${sp.name}</div>
+              <div class="mt-1.5 w-full py-1 px-1.5 rounded-lg bg-slate-200 text-[10px] font-extrabold text-slate-600">
+                累積 ${sp.unlockScore} 分解鎖
+              </div>
+            </div>
+          `;
+        }
+
+        return `
+          <div class="bg-gradient-to-b from-sky-50 to-white border-2 ${ownedCount > 0 ? 'border-emerald-300' : 'border-sky-200'} rounded-2xl p-2.5 flex flex-col items-center justify-between text-center shadow-sm hover:shadow-md transition">
+            <div class="w-full flex justify-between items-center text-[10px] font-black">
+              <span class="text-sky-600 bg-sky-100 px-1.5 py-0.5 rounded-md">階段 ${sp.tier}</span>
+              ${ownedCount > 0 ? `<span class="text-emerald-600 bg-emerald-100 px-1.5 py-0.5 rounded-md">已養 ${ownedCount}</span>` : '<span class="text-amber-500">✨ 已解鎖</span>'}
+            </div>
+
+            <div class="my-1">${getSpeciesIconSVG(sp, 58, 'kx5-shop-' + sp.id)}</div>
+
+            <div>
+              <div class="text-xs sm:text-sm font-black text-slate-800 leading-tight">${sp.name}</div>
+              <div class="text-[10px] font-bold text-slate-400">${sp.enName}</div>
+            </div>
+
+            <button onclick="buyFish('${sp.id}')" class="mt-2 w-full py-1.5 px-2 rounded-xl font-black text-xs transition flex items-center justify-center gap-1 ${
+              canAfford
+                ? 'bg-amber-400 hover:bg-amber-500 active:scale-95 text-amber-950 shadow-sm border-b-2 border-amber-600'
+                : 'bg-slate-200 text-slate-500 cursor-not-allowed'
+            }">
+              <span>🪙</span>
+              <span>${sp.cost} 領養</span>
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function buyFish(speciesId) {
+      getAudioContext();
+      const sp = FISH_SPECIES.find(s => s.id === speciesId);
+      if (!sp) return;
+
+      if (gameState.totalScore < sp.unlockScore) {
+        showToast(`需要累積 ${sp.unlockScore} 分才能解鎖「${sp.name}」喔！`, 'warning');
+        return;
+      }
+      if (gameState.coins < sp.cost) {
+        showToast(`可用積分不足（需要 ${sp.cost} 分），快去念課文賺積分吧！`, 'warning');
+        return;
+      }
+
+      gameState.coins -= sp.cost;
+      const newPet = {
+        uid: 'kx5-pet-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+        speciesId: sp.id,
+        size: 1.0
+      };
+      gameState.ownedFish.push(newPet);
+      saveState();
+
+      addSwimmingCreature(newPet);
+      playSound('buy');
+      updateHeaderStats();
+      renderFishShop();
+      showToast(`🎉 成功領養了「${sp.name}」！快看看水族箱！`, 'success');
+    }
+
+    function feedFish() {
+      getAudioContext();
+      if (gameState.coins < 5) {
+        showToast('可用積分不足 5 分，念一句英文就能賺積分餵魚囉！', 'warning');
+        return;
+      }
+      gameState.coins -= 5;
+      saveState();
+      updateHeaderStats();
+      renderFishShop();
+      playSound('bubble');
+
+      for (let i = 0; i < 6; i++) {
+        foodPellets.push({
+          x: 40 + Math.random() * (canvasWidth - 80),
+          y: 15 + Math.random() * 20,
+          vy: 0.7 + Math.random() * 0.5,
+          radius: 4.5
+        });
+      }
+      document.getElementById('aquarium-mood').textContent = '開心地吃飼料中！🍤';
+      setTimeout(() => {
+        document.getElementById('aquarium-mood').textContent = '快樂游泳中 ✨';
+      }, 3500);
+    }
+
+    /**
+     * =========================================================================
+     * 9. INTERACTIVE ANIMATED AQUARIUM (Ocean Canvas + Cute Chibi SVG Sprites)
+     * =========================================================================
+     */
+    const canvas = document.getElementById('aquariumCanvas');
+    const ctx = canvas.getContext('2d');
+    const petsLayer = document.getElementById('aquarium-pets-layer');
+    let canvasWidth = 500;
+    let canvasHeight = 280;
+
+    let swimmingCreatures = [];
+    let bubbles = [];
+    let foodPellets = [];
+    let tankFloatingBonuses = [];
+    let seaweeds = [];
+    let animTime = 0;
+
+    function resizeAquarium() {
+      const wrapper = document.getElementById('aquarium-wrapper');
+      if (!wrapper) return;
+      const rect = wrapper.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvasWidth = rect.width;
+      canvasHeight = rect.height;
+      canvas.width = canvasWidth * dpr;
+      canvas.height = canvasHeight * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      seaweeds = [];
+      const count = Math.max(6, Math.floor(canvasWidth / 65));
+      for (let i = 0; i < count; i++) {
+        seaweeds.push({
+          x: 25 + i * (canvasWidth / count) + (Math.random() * 15 - 7),
+          height: 35 + Math.random() * 45,
+          phase: Math.random() * Math.PI * 2,
+          color: i % 2 === 0 ? '#10b981' : '#059669'
+        });
+      }
+    }
+
+    function addSwimmingCreature(petObj) {
+      const sp = FISH_SPECIES.find(s => s.id === petObj.speciesId) || FISH_SPECIES[0];
+      const spriteEl = document.createElement('div');
+      spriteEl.className = 'pet-sprite';
+      spriteEl.innerHTML = `
+        <div class="pet-inner relative flex flex-col items-center">
+          <div class="pet-heart hidden -mb-2 text-base drop-shadow">❤️</div>
+          ${getSpeciesIconSVG(sp, 60, petObj.uid)}
+        </div>
+      `;
+      if (petsLayer) petsLayer.appendChild(spriteEl);
+
+      swimmingCreatures.push({
+        uid: petObj.uid,
+        species: sp,
+        el: spriteEl,
+        innerEl: spriteEl.querySelector('.pet-inner'),
+        heartEl: spriteEl.querySelector('.pet-heart'),
+        x: 50 + Math.random() * (canvasWidth - 100),
+        y: 45 + Math.random() * (canvasHeight - 105),
+        vx: (Math.random() > 0.5 ? 1 : -1) * (0.7 + Math.random() * 0.8),
+        vy: (Math.random() - 0.5) * 0.35,
+        phase: Math.random() * Math.PI * 2,
+        scale: petObj.size || 1.0,
+        happyTimer: 0
+      });
+    }
+
+    function initAquariumCreatures() {
+      swimmingCreatures = [];
+      if (petsLayer) petsLayer.innerHTML = '';
+      gameState.ownedFish.forEach(pet => addSwimmingCreature(pet));
+      for (let i = 0; i < 12; i++) {
+        spawnBubble(Math.random() * canvasWidth, Math.random() * canvasHeight);
+      }
+    }
+
+    function spawnBubble(x, y) {
+      bubbles.push({
+        x,
+        y,
+        r: 2 + Math.random() * 4.5,
+        vy: 0.6 + Math.random() * 1.1,
+        wobble: Math.random() * Math.PI * 2
+      });
+    }
+
+    canvas.addEventListener('click', (e) => {
+      getAudioContext();
+      const rect = canvas.getBoundingClientRect();
+      const clickX = e.clientX - rect.left;
+      const clickY = e.clientY - rect.top;
+
+      playSound('bubble');
+      for (let i = 0; i < 5; i++) {
+        spawnBubble(clickX + (Math.random() * 20 - 10), clickY + (Math.random() * 20 - 10));
+      }
+
+      swimmingCreatures.forEach(c => {
+        const dx = clickX - c.x;
+        const dy = clickY - c.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist < 180) {
+          c.vx = (dx / (dist || 1)) * 2.4;
+          c.vy = (dy / (dist || 1)) * 1.5;
+          c.happyTimer = 60;
+        }
+      });
+    });
+
+    function updateCreatureSprite(c) {
+      if (!c.el) return;
+      const facingRight = c.vx >= 0;
+      const bobY = Math.sin(animTime * 2.4 + c.phase) * 2.5;
+      const dirScaleX = facingRight ? c.scale : -c.scale;
+
+      c.el.style.transform = `translate3d(${c.x - 30}px, ${c.y - 30 + bobY}px, 0) scale(${dirScaleX}, ${c.scale})`;
+
+      if (c.happyTimer > 0) {
+        c.heartEl.classList.remove('hidden');
+        c.heartEl.style.transform = `scaleX(${facingRight ? 1 : -1})`;
+        c.innerEl.classList.add('pet-happy-jump');
+      } else {
+        c.heartEl.classList.add('hidden');
+        c.innerEl.classList.remove('pet-happy-jump');
+      }
+    }
+
+    function spawnTankBonus(x, y, text = '❤️ +5') {
+      tankFloatingBonuses.push({
+        x,
+        y,
+        text,
+        alpha: 1.0,
+        vy: 0.9
+      });
+    }
+
+    function animateAquarium() {
+      animTime += 0.025;
+      ctx.clearRect(0, 0, canvasWidth, canvasHeight);
+
+      // 1. Ocean Gradient Background
+      const grad = ctx.createLinearGradient(0, 0, 0, canvasHeight);
+      grad.addColorStop(0, '#38bdf8');
+      grad.addColorStop(0.65, '#0284c7');
+      grad.addColorStop(1, '#0369a1');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, canvasWidth, canvasHeight);
+
+      // 2. Sunlight Rays
+      ctx.save();
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
+      for (let r = 0; r < 4; r++) {
+        ctx.beginPath();
+        const topX = 50 + r * (canvasWidth / 4) + Math.sin(animTime + r) * 15;
+        ctx.moveTo(topX, 0);
+        ctx.lineTo(topX + 45, 0);
+        ctx.lineTo(topX + 110, canvasHeight);
+        ctx.lineTo(topX + 20, canvasHeight);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.restore();
+
+      // 3. Sandy Ocean Floor
+      ctx.fillStyle = '#fde68a';
+      ctx.beginPath();
+      ctx.moveTo(0, canvasHeight - 22);
+      ctx.quadraticCurveTo(canvasWidth * 0.35, canvasHeight - 32, canvasWidth * 0.7, canvasHeight - 20);
+      ctx.quadraticCurveTo(canvasWidth * 0.88, canvasHeight - 15, canvasWidth, canvasHeight - 24);
+      ctx.lineTo(canvasWidth, canvasHeight);
+      ctx.lineTo(0, canvasHeight);
+      ctx.closePath();
+      ctx.fill();
+
+      // 4. Swaying Seaweed
+      seaweeds.forEach(sw => {
+        ctx.strokeStyle = sw.color;
+        ctx.lineWidth = 6;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(sw.x, canvasHeight - 18);
+        const sway = Math.sin(animTime * 2 + sw.phase) * 10;
+        ctx.quadraticCurveTo(sw.x + sway, canvasHeight - 18 - sw.height * 0.5, sw.x - sway * 0.6, canvasHeight - 18 - sw.height);
+        ctx.stroke();
+      });
+
+      // 5. Food Pellets
+      for (let i = foodPellets.length - 1; i >= 0; i--) {
+        const p = foodPellets[i];
+        p.y += p.vy;
+        ctx.fillStyle = '#f97316';
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#ffedd5';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        if (p.y > canvasHeight - 22) {
+          foodPellets.splice(i, 1);
+        }
+      }
+
+      // 6. Update & Draw Pet Fish
+      swimmingCreatures.forEach(c => {
+        if (c.happyTimer > 0) c.happyTimer--;
+
+        if (foodPellets.length > 0) {
+          let nearest = foodPellets[0];
+          let minDist = Math.hypot(nearest.x - c.x, nearest.y - c.y);
+          if (minDist < 18) {
+            const idx = foodPellets.indexOf(nearest);
+            if (idx > -1) foodPellets.splice(idx, 1);
+            c.happyTimer = 75;
+            c.scale = Math.min(1.35, c.scale + 0.03);
+            const savedPet = gameState.ownedFish.find(f => f.uid === c.uid);
+            if (savedPet) savedPet.size = Number(c.scale.toFixed(2));
+            playSound('eat_bonus');
+
+            gameState.coins += 5;
+            gameState.totalScore += 5;
+            saveState();
+            updateHeaderStats();
+            renderFishShop();
+            spawnTankBonus(c.x, c.y - 22, '❤️ +5');
+          } else {
+            c.vx += ((nearest.x - c.x) / minDist) * 0.08;
+            c.vy += ((nearest.y - c.y) / minDist) * 0.08;
+          }
+        }
+
+        const speed = Math.hypot(c.vx, c.vy);
+        if (speed > 2.2) {
+          c.vx = (c.vx / speed) * 2.2;
+          c.vy = (c.vy / speed) * 2.2;
+        } else if (speed < 0.55) {
+          c.vx = (c.vx >= 0 ? 1 : -1) * 0.75;
+        }
+
+        c.x += c.vx;
+        c.y += c.vy + Math.sin(animTime * 2 + c.phase) * 0.25;
+
+        const marginX = 34;
+        const marginTop = 28;
+        const marginBottom = 42;
+        if (c.x < marginX) { c.x = marginX; c.vx = Math.abs(c.vx); }
+        if (c.x > canvasWidth - marginX) { c.x = canvasWidth - marginX; c.vx = -Math.abs(c.vx); }
+        if (c.y < marginTop) { c.y = marginTop; c.vy = Math.abs(c.vy) * 0.5; }
+        if (c.y > canvasHeight - marginBottom) { c.y = canvasHeight - marginBottom; c.vy = -Math.abs(c.vy) * 0.5; }
+
+        if (Math.random() < 0.004) {
+          spawnBubble(c.x + (c.vx >= 0 ? 14 : -14), c.y - 4);
+        }
+
+        updateCreatureSprite(c);
+      });
+
+      // 6.5 Floating "+5" Heart Bonus Popups inside Tank
+      for (let i = tankFloatingBonuses.length - 1; i >= 0; i--) {
+        const fb = tankFloatingBonuses[i];
+        fb.y -= fb.vy;
+        fb.alpha -= 0.014;
+
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, fb.alpha);
+        ctx.font = '900 16px "Nunito", "Noto Sans TC", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = '#ffffff';
+        ctx.strokeText(fb.text, fb.x, fb.y);
+        ctx.fillStyle = '#e11d48';
+        ctx.fillText(fb.text, fb.x, fb.y);
+        ctx.restore();
+
+        if (fb.alpha <= 0) {
+          tankFloatingBonuses.splice(i, 1);
+        }
+      }
+
+      // 7. Rising Bubbles
+      for (let i = bubbles.length - 1; i >= 0; i--) {
+        const b = bubbles[i];
+        b.y -= b.vy;
+        b.x += Math.sin(animTime * 3 + b.wobble) * 0.4;
+
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.7)';
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.2)';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        if (b.y < -10) {
+          bubbles.splice(i, 1);
+          if (bubbles.length < 10) spawnBubble(Math.random() * canvasWidth, canvasHeight - 15);
+        }
+      }
+
+      requestAnimationFrame(animateAquarium);
+    }
+
+    /**
+     * =========================================================================
+     * 10. TOAST NOTIFICATIONS & RESET MODAL
+     * =========================================================================
+     */
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const bgClass = type === 'success'
+        ? 'bg-emerald-600 text-white border-emerald-300'
+        : type === 'warning'
+        ? 'bg-amber-500 text-amber-950 border-amber-200'
+        : 'bg-sky-700 text-white border-sky-300';
+
+      toast.className = `${bgClass} border-2 px-4 py-2.5 rounded-2xl shadow-xl font-black text-xs sm:text-sm text-center transition-all duration-300 transform translate-y-2 opacity-0`;
+      toast.textContent = message;
+      container.appendChild(toast);
+
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-2', 'opacity-0');
+      });
+
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    document.getElementById('btn-reset-modal').addEventListener('click', () => {
+      const modal = document.getElementById('reset-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    });
+
+    function closeResetModal() {
+      const modal = document.getElementById('reset-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function confirmResetGame() {
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+        window.name = '';
+      } catch (e) {}
+      gameState = getDefaultGameState();
+      saveState();
+      closeResetModal();
+      updateHeaderStats();
+      switchMode('sentences');
+      renderFishShop();
+      initAquariumCreatures();
+      showToast('已重設康軒第五冊遊戲紀錄，重新開始養魚之旅吧！🐠', 'info');
+    }
+
+    /**
+     * =========================================================================
+     * 11. INITIALIZATION ON WINDOW LOAD
+     * =========================================================================
+     */
+    window.addEventListener('resize', resizeAquarium);
+
+    window.addEventListener('beforeunload', () => {
+      saveState();
+    });
+
+    window.onload = function () {
+      const hasRestored = loadState();
+      resizeAquarium();
+      initAquariumCreatures();
+      updateHeaderStats();
+      switchMode(gameState.mode);
+      renderFishShop();
+      animateAquarium();
+
+      if (hasRestored && (gameState.totalScore > 0 || gameState.completedSentences.length > 0 || gameState.completedVocab.length > 0 || gameState.ownedFish.length > 1)) {
+        showToast(`👋 歡迎回來康軒第五冊！已自動載入上次進度（累積 ${gameState.totalScore} 分、${gameState.ownedFish.length} 隻魚）`, 'success');
+      }
+
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.getVoices();
+      }
+    };
+  </script>
+</body>
+</html>

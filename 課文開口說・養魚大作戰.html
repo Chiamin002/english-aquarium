@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>課文開口說・養魚大作戰</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Noto+Sans+TC:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#e8f6f3;--card:#fff;--ink:#0d3b4f;--mute:#4f7584;--sea:#bfe8ef;--sea2:#5cc3da;--btn:#0e7c9b;--coral:#e2503c;--ok:#12794f;--line:#cfe5ea;--sand:#f1d9a0;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0a2230;--card:#10344a;--ink:#e6f6fa;--mute:#9bbfcc;--sea:#0b4a63;--sea2:#0e7c9b;--ok:#5fe0a6;--coral:#ff8a78;--line:#1f4b62;--sand:#8a7a4e}}
+:root[data-theme="dark"]{--bg:#0a2230;--card:#10344a;--ink:#e6f6fa;--mute:#9bbfcc;--sea:#0b4a63;--sea2:#0e7c9b;--ok:#5fe0a6;--coral:#ff8a78;--line:#1f4b62;--sand:#8a7a4e}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;line-height:1.5}
+.wrap{max-width:980px;margin:0 auto;padding:14px}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+h1{font-size:1.25rem;margin:0}
+.pts{font-family:"Baloo 2",sans-serif;font-weight:800;font-size:1.5rem;background:var(--card);border:2px solid var(--line);border-radius:999px;padding:2px 16px}
+.g{display:grid;gap:14px}
+@media(min-width:860px){.g{grid-template-columns:1fr 1fr;align-items:start}}
+.p{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:16px}
+.tabs{display:flex;gap:8px;margin-bottom:10px}
+.tabs button{flex:1}
+.b{border:0;border-radius:14px;padding:10px 14px;font:inherit;font-weight:700;cursor:pointer;background:var(--btn);color:#fff;min-height:48px}
+.b.c{background:#d6452f}.b.g2{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.b:disabled{opacity:.45;cursor:not-allowed}
+.b:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.b.act{outline:3px solid var(--ink)}
+.prog{color:var(--mute);font-size:.9rem;margin:4px 0}
+.en{font-family:"Baloo 2",sans-serif;font-weight:800;font-size:clamp(1.7rem,5vw,2.4rem);line-height:1.2;margin:10px 0 4px}
+.zh{font-size:1.15rem;color:var(--mute);margin-bottom:14px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row .b{flex:1 1 130px}
+#res{min-height:3em;margin-top:12px;font-weight:700}
+#res.ok{color:var(--ok)}#res.no{color:var(--coral)}
+.mic.on{animation:pulse 1s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 10px rgba(214,69,47,.3)}}
+.tank{position:relative;height:230px;border-radius:18px;overflow:hidden;background:linear-gradient(var(--sea),var(--sea2));border:2px solid var(--line)}
+.tank::after{content:"🌿 　 🌿";position:absolute;left:0;right:0;bottom:0;height:34px;background:var(--sand);font-size:1.4rem;line-height:34px;padding-left:12px}
+.f{position:absolute;left:2%;animation:swim linear infinite}
+@keyframes swim{0%{left:2%;transform:scaleX(-1)}48%{left:86%;transform:scaleX(-1)}50%{left:86%;transform:scaleX(1)}98%{left:2%;transform:scaleX(1)}100%{left:2%;transform:scaleX(-1)}}
+.rb{animation-name:swim,hue}@keyframes hue{to{filter:hue-rotate(360deg)}}
+.empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px;color:var(--ink);font-weight:700}
+.shop{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-top:12px}
+.s{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:10px;text-align:center}
+.s .e{font-size:2.2rem}.s small{display:block;color:var(--mute)}
+.s.lock{opacity:.7}.s .b{min-height:40px;padding:6px 10px;width:100%}
+h2{font-size:1.05rem;margin:14px 0 0}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--card);padding:10px 18px;border-radius:999px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .25s}
+#toast.show{opacity:1}
+@media(prefers-reduced-motion:reduce){.f,.mic.on{animation:none}}
+</style></head><body><div class="wrap">
+<header><h1>🐠 課文開口說・養魚大作戰</h1><div class="pts">⭐ <span id="pts">0</span></div></header>
+<div class="g">
+<section class="p">
+ <div class="tabs"><button class="b act" id="t-s" onclick="setMode('s')">課文句子</button><button class="b g2" id="t-w" onclick="setMode('w')">重點單字</button></div>
+ <div class="prog" id="prog"></div>
+ <div class="en" id="en"></div><div class="zh" id="zh"></div>
+ <div class="row"><button class="b g2" onclick="say()">🔊 聽示範</button><button class="b c mic" id="mic" onclick="listen()">🎤 開始念</button></div>
+ <div class="row" style="margin-top:8px"><button class="b g2" onclick="go(-1)">◀ 上一個</button><button class="b g2" onclick="go(1)">下一個 ▶</button><button class="b g2" onclick="teacher()">👩‍🏫 老師確認過關</button></div>
+ <div id="res" aria-live="polite"></div>
+</section>
+<section>
+ <div class="tank" id="tank"></div>
+ <h2>魚店　第一次過關得分最多，重複練習也有分數</h2>
+ <div class="shop" id="shop"></div>
+ <div class="row" style="margin-top:12px"><button class="b g2" id="rst" onclick="reset()">重新開始（清除紀錄）</button></div>
+</section>
+</div>
+<div id="toast"></div></div>
+<script>
+const S=[["Wow! What a beautiful day!","哇！多麼美麗的一天呀！"],["It’s sunny but cool here.","這裡天氣晴朗但是很涼爽。"],["Look! Here we are.","快看！我們到這裡了。"],["This is your guest teacher.","這是你們的客座老師。"],["Hi, I’m Mike, and they’re my little helpers.","嗨，我是Mike，而他們是我的小幫手。"],["Hello, my name is Bruce.","哈囉，我的名字是Bruce。"],["The first class is art.","第一堂課是美術課。"],["Great! I like art.","太好了！我喜歡美術課。"],["What subject do you like?","你喜歡什麼科目呢？"],["I like art, too.","我也喜歡美術課。"],["Let’s make a big kite together.","讓我們一起做一只大風箏吧。"],["Flowers and stones?","花朵和石頭？"],["Yes! We can make a cool kite.","是的！我們可以做一只很酷的風箏。"],["Let me show you.","讓我示範給你看。"],["Look at this!","快看看這個！"],["Good job, Wendy.","做得好，Wendy。"],["Mike, can we go fly a kite today?","Mike，我們今天可以去放風箏嗎？"],["How’s the weather? Is it windy?","天氣如何？是不是起風的？"],["Yes, it is. It’s windy. Let’s go.","是的，天氣是起風的。我們走吧。"],["That cloud looks like a rabbit.","那朵雲看起來像是一隻兔子。"],["You can make clouds, too.","妳也可以製作雲朵。"],["Do you have science class today?","妳今天有自然課嗎？"],["No, I don’t.","不是，我沒有。"],["I have science class on Tuesday.","我星期二有自然課。"],["We need some hot water and ice to make clouds.","我們需要一些熱水和冰來製作雲朵。"],["Cool! I see clouds. Science class is fun.","真酷！我看到雲朵了。自然課真有趣。"],["What a nice week!","多麼美好的一週呀！"],["It’s time to say goodbye.","該說再見了。"],["This is for you, Wendy.","這是要送妳的，Wendy。"],["Thanks, Bruce.","謝謝，Bruce。"],["Welcome to our school next time.","歡迎下次到我們學校來。"]];
+const W=[["sunny","晴天的"],["rainy","雨天的"],["cloudy","多雲的"],["windy","起風的"],["hot","炎熱的"],["cold","寒冷的"],["warm","溫暖的"],["cool","涼爽的"],["weather","天氣"],["art","美術"],["science","自然"],["Chinese","國語"],["social studies","社會"],["music","音樂"],["PE (physical education)","體育","physical education"],["math","數學"],["subject","科目"],["English","英文"]];
+// 魚種：[圖案, 名稱, 價格]　解鎖規則：擁有 n 條魚 → 開放前 min(12, 1+2n) 種
+const F=[["🐟","小銀魚",15],["🐠","小丑魚",30],["🐡","河豚",50],["🦑","花枝",75],["🐙","章魚",100],["🦀","螃蟹",140],["🐢","海龜",190],["🦈","小鯊魚",250],["🐬","海豚",320],["🐳","鯨魚",400],["🦞","龍蝦",500],["🐠","彩虹神仙魚",650]];
+let st={pts:0,done:{},fish:[]},mode="s",i=0;
+try{const r=JSON.parse(localStorage.getItem("aq1")||"null");if(r&&r.fish)st=r}catch(_){}
+const $=id=>document.getElementById(id);
+const save=()=>{try{localStorage.setItem("aq1",JSON.stringify(st))}catch(_){}};
+const list=()=>mode=="s"?S:W;
+const target=()=>list()[i][2]||list()[i][0];
+const unlocked=()=>Math.min(F.length,1+2*st.fish.length);
+function toast(t){const e=$("toast");e.textContent=t;e.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("show"),2200)}
+function res(t,c){$("res").textContent=t;$("res").className=c||""}
+function setMode(m){mode=m;i=0;$("t-s").className="b "+(m=="s"?"act":"g2");$("t-w").className="b "+(m=="w"?"act":"g2");show()}
+function go(d){const n=list().length;i=(i+d+n)%n;show()}
+function show(){const it=list()[i],n=list().filter((_,j)=>st.done[mode+j]).length;$("en").textContent=it[0];$("zh").textContent=it[1];$("prog").textContent=(st.done[mode+i]?"⭐ 這題已過關　":"")+"第 "+(i+1)+" / "+list().length+" 個　已過關 "+n;res("")}
+const norm=s=>s.toLowerCase().replace(/[’']/g,"").replace(/[^a-z ]/g," ").split(/\s+/).filter(Boolean);
+function sc(t,s){const T=norm(t),p=norm(s);let n=0;T.forEach(w=>{const k=p.indexOf(w);if(k>-1){n++;p.splice(k,1)}});return n/T.length}
+function ding(ok){try{const c=new(window.AudioContext||window.webkitAudioContext)(),o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.type="triangle";o.frequency.value=ok?660:220;if(ok)o.frequency.setValueAtTime(880,c.currentTime+.12);g.gain.setValueAtTime(.15,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.35);o.start();o.stop(c.currentTime+.35)}catch(_){}}
+function say(){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(target());u.lang="en-US";u.rate=.8;speechSynthesis.speak(u)}catch(_){}}
+function grade(s,said){const k=mode+i,first=!st.done[k],sen=mode=="s";
+ if(s>=.7){let p=sen?(first?10:4):(first?5:2);if(s>=.9&&first)p+=sen?5:3;st.done[k]=1;st.pts+=p;save();ding(1);res("✅ 太棒了！+"+p+" ⭐"+(said?"　聽到：「"+said+"」":""),"ok")}
+ else{ding(0);res("再試一次！聽到：「"+(said||"…")+"」","no")}
+ draw();show2()}
+function show2(){const n=list().filter((_,j)=>st.done[mode+j]).length;$("prog").textContent=(st.done[mode+i]?"⭐ 這題已過關　":"")+"第 "+(i+1)+" / "+list().length+" 個　已過關 "+n}
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+function listen(){if(!SR){res("這台裝置不支援語音辨識，請改用「老師確認過關」","no");return}
+ const r=new SR();r.lang="en-US";r.maxAlternatives=5;let got=false;
+ $("mic").classList.add("on");res("請開始念……","");
+ r.onresult=e=>{got=true;let b=-1,t="";for(const a of e.results[0]){const s=sc(target(),a.transcript);if(s>b){b=s;t=a.transcript}}grade(b,t)};
+ r.onerror=e=>{got=true;res(e.error=="not-allowed"||e.error=="service-not-allowed"?"麥克風被封鎖了，請允許使用麥克風，或改用「老師確認過關」":"沒聽清楚，再試一次","no")};
+ r.onend=()=>{$("mic").classList.remove("on");if(!got)res("沒聽到聲音，再按一次麥克風","no")};
+ try{r.start()}catch(_){}}
+function teacher(){grade(.8,"")}
+function buy(j){const f=F[j];if(st.fish.includes(j)||j>=unlocked()||st.pts<f[2])return;const before=unlocked();st.pts-=f[2];st.fish.push(j);save();ding(1);draw();toast(unlocked()>before?"🎉 買到"+f[1]+"！解鎖新魚種了！":"🎉 買到"+f[1]+"！")}
+function draw(){$("pts").textContent=st.pts;
+ const u=unlocked();
+ $("shop").innerHTML=F.map((f,j)=>{const own=st.fish.includes(j);
+  if(j>=u)return '<div class="s lock"><div class="e">🔒</div><b>？？？</b><small>再擁有 '+(Math.ceil(j/2)-st.fish.length)+' 條魚解鎖</small></div>';
+  return '<div class="s"><div class="e">'+f[0]+'</div><b>'+f[1]+'</b><small>⭐ '+f[2]+'</small>'+(own?'<small>✔ 已擁有</small>':'<button class="b" onclick="buy('+j+')"'+(st.pts<f[2]?' disabled':'')+'>'+(st.pts<f[2]?'還差 '+(f[2]-st.pts):'買')+'</button>')+'</div>'}).join("");
+ $("tank").innerHTML=st.fish.length?st.fish.map((j,n)=>'<span class="f'+(j==11?' rb':'')+'" style="top:'+(6+(n*37)%58)+'%;font-size:'+(30+(n*7)%18)+'px;animation-duration:'+(11+(n*5)%9)+'s;animation-delay:-'+(n*3)+'s">'+F[j][0]+'</span>').join(""):'<div class="empty">水族箱還是空的<br>念對句子賺 ⭐，買第一條魚吧！</div>'}
+function reset(){const b=$("rst");if(b.dataset.s){st={pts:0,done:{},fish:[]};save();delete b.dataset.s;b.textContent="重新開始（清除紀錄）";draw();show()}else{b.dataset.s=1;b.textContent="再按一次確認清除";setTimeout(()=>{delete b.dataset.s;b.textContent="重新開始（清除紀錄）"},3000)}}
+draw();show();
+</script></body></html>
